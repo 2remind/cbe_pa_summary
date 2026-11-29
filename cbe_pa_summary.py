@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-충북교육청 인사발령 정리 자동화 프로그램
+충북교육청 지방공무원 인사발령 정리 자동화 프로그램
 
 [필요한 라이브러리 설치]
     pip install pandas openpyxl customtkinter tkinterdnd2 pywin32
@@ -908,7 +908,7 @@ class App(ctk.CTk, TkinterDnD.DnDWrapper):
         super().__init__()
         self.TkdndVersion = TkinterDnD._require(self)
 
-        self.title(f"충북교육청 인사발령 정리 자동화 v{current_version}")
+        self.title(f"충북교육청 지방공무원 인사발령 정리 자동화 v{current_version}")
         self.geometry("780x640")
         self.resizable(False, False)
         self.configure(fg_color=C_BG)
@@ -944,7 +944,7 @@ class App(ctk.CTk, TkinterDnD.DnDWrapper):
     def build_ui(self):
         self.grid_columnconfigure(0, weight=1)
 
-        title = ctk.CTkLabel(self, text="충북교육청 인사발령 정리 자동화", font=ctk.CTkFont(FONT, 24, "bold"), text_color=C_TEXT)
+        title = ctk.CTkLabel(self, text="충북교육청 지방공무원 인사발령 정리 자동화", font=ctk.CTkFont(FONT, 24, "bold"), text_color=C_TEXT)
         title.grid(row=0, column=0, padx=28, pady=(22, 0), sticky="w")
         sub = ctk.CTkLabel(self, text="충북교육청 인사발령서에서 선택한 지역의 전입·전출을 정리해 엑셀로 저장합니다.",
                            font=ctk.CTkFont(FONT, 13), text_color=C_SUB)
