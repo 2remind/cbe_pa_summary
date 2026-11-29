@@ -6,7 +6,7 @@
     pip install pandas openpyxl customtkinter tkinterdnd2 pywin32
 
 [exe 만들 때 권장 옵션]
-    pyinstaller --onefile --noconsole --collect-all tkinterdnd2 --collect-all customtkinter 인사발령정리.py
+    pyinstaller --onefile --noconsole --collect-all tkinterdnd2 --collect-all customtkinter cbe_pa_summary.py
 
 [실행 조건]
     - exe(또는 py)와 같은 폴더에 '기관현황.xlsx' 파일이 있어야 합니다.
@@ -41,7 +41,7 @@ from datetime import datetime
 # ★ 업데이트 확인 설정 (버전을 올릴 때는 아래 current_version만 고치세요)
 # ==================================================
 current_version = "2.1.0"
-version_info = "https://raw.githubusercontent.com/tworemind-cpu/cb_personnel_appointment/main/version.json"
+version_info = "https://raw.githubusercontent.com/2remind/cbe_pa_summary/main/version.json"
 
 # --- ★ 실행 파일(.exe) 기준 현재 폴더 경로 찾기 ---
 if getattr(sys, 'frozen', False):
