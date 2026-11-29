@@ -125,8 +125,6 @@ https://raw.githubusercontent.com/2remind/cbe_pa_summary/main/version.json
 }
 ```
 
-새 버전을 낼 때는 ① 코드의 `current_version` 수정 → ② exe 새로 빌드 후 업로드 → ③ `version.json` 수정 순서로 진행합니다.
-
 ---
 
 ## 📝 버전 이력
