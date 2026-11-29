@@ -112,18 +112,19 @@
 ## 🛠 소스 코드로 실행하기 (개발자용)
 
 ```bash
-pip install pandas openpyxl customtkinter tkinterdnd2 pywin32
+pip install -r requirements.txt
 python cbe_pa_summary.py
 ```
 
 ### exe 파일 만들기
 
-```bash
-pip install pyinstaller
-pyinstaller --onefile --noconsole --collect-all tkinterdnd2 --collect-all customtkinter cbe_pa_summary.py
+필요한 라이브러리(PyInstaller 포함)를 위 명령으로 설치한 뒤 아래 파일을 실행합니다.
+
+```bat
+.\build.bat
 ```
 
-완성된 `cbe_pa_summary.exe`는 `dist` 폴더에 생깁니다.
+완성된 `cbe_pa_summary.exe`는 `dist` 폴더에 생깁니다. 실행하려면 `기관현황.xlsx`를 같은 폴더에 함께 두어야 하며, 배포할 때는 파일 이름을 `cbe_pa_summary_v버전.exe`로 바꿔 올립니다.
 
 ### 업데이트 확인 설정
 
