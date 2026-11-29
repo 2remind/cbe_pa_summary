@@ -1,5 +1,5 @@
 {
-  "version": "2.1.1",
+  "version": "2.2.0",
   "download_url": "https://github.com/2remind/cbe_pa_summary/releases/latest",
-  "notes": "화면 맨 아래 안내 문구가 가려지던 문제 수정"
+  "notes": "기관현황.xlsx의 열 순서 변경(B열: 기관명, C열: 부서명). 함께 받은 새 기관현황.xlsx를 사용해 주세요."
 }

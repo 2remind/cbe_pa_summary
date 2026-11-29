@@ -7,7 +7,9 @@
 **[👉 최신 버전 다운로드 (Releases)](https://github.com/2remind/cbe_pa_summary/releases/latest)**
 
 1. 위 링크를 눌러 Releases 페이지로 이동합니다.
-2. **Assets** 목록에서 최신 `cbe_pa_summary_v버전.7z` 파일을 내려받습니다. (예: `cbe_pa_summary_v2.1.1.7z`)
+2. **Assets** 목록에서 최신 `cbe_pa_summary_v버전.7z` 파일을 내려받습니다. (예: `cbe_pa_summary_v2.2.0.7z`)
+
+> ⚠️ **v2.1.1 이하에서 업데이트하는 경우**: v2.2.0부터 `기관현황.xlsx`의 열 순서가 **B열 기관명, C열 부서명**으로 바뀌었습니다. 압축파일에 들어 있는 새 `기관현황.xlsx`를 사용하세요. 직접 고쳐 쓰던 파일이 있으면 1행 제목까지 포함해 B열과 C열을 맞바꾼 뒤 사용하세요.
 
 ## 2. 실행
 

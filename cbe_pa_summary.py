@@ -40,7 +40,7 @@ from datetime import datetime
 # ==================================================
 # ★ 업데이트 확인 설정 (버전을 올릴 때는 아래 current_version만 고치세요)
 # ==================================================
-current_version = "2.1.1"
+current_version = "2.2.0"
 version_info = "https://raw.githubusercontent.com/2remind/cbe_pa_summary/main/version.json"
 
 # --- ★ 실행 파일(.exe) 기준 현재 폴더 경로 찾기 ---
@@ -203,7 +203,7 @@ ALWAYS_INCLUDED_AGENCIES = ['신규임용']
 
 def read_agency_table():
     """기관현황.xlsx를 읽어서 (표 데이터, 지역 목록)을 돌려줍니다.
-       A열(2행부터) = 지역명 / B열(2행부터) = 부서명 / C열(2행부터) = 기관(학교)명  (모두 직제순)"""
+       A열(2행부터) = 지역명 / B열(2행부터) = 기관(학교)명 / C열(2행부터) = 부서명  (모두 직제순)"""
     if not os.path.exists(AGENCY_FILE):
         raise AppError("파일 없음", "기관현황.xlsx 파일이 존재하지 않습니다.\n프로그램(exe)과 같은 폴더에 넣어주세요.")
     try:
@@ -216,13 +216,20 @@ def read_agency_table():
         raise AppError("엑셀 읽기 오류", f"'기관현황.xlsx' 분석 중 오류가 발생했습니다.\n{e}")
 
     if df_agency.shape[1] < 3:
-        raise AppError("엑셀 형식 오류", "기관현황.xlsx의 A열(지역명), B열(부서명), C열(기관·학교명) 형식이 아닙니다.")
+        raise AppError("엑셀 형식 오류", "기관현황.xlsx의 A열(지역명), B열(기관·학교명), C열(부서명) 형식이 아닙니다.")
 
     def clean(v):
         if pd.isna(v):
             return ''
         t = str(v).strip()
         return '' if t.lower() in ('nan', 'none', '<na>') else t
+
+    # 예전 양식(B열: 부서명, C열: 기관명)은 기관과 부서가 뒤바뀌어 읽히므로 1행 제목을 보고 막음
+    title_b, title_c = (clean(v).replace(' ', '') for v in df_agency.iloc[0, 1:3])
+    if '부서' in title_b and '기관' in title_c:
+        raise AppError("엑셀 양식 확인",
+                       "기관현황.xlsx가 예전 양식입니다. (B열: 부서명, C열: 기관명)\n"
+                       "B열과 C열을 서로 맞바꿔 B열에 기관(학교)명, C열에 부서명이 오도록 저장해주세요.")
 
     rows = []
     cur_region = ''
@@ -232,7 +239,7 @@ def read_agency_table():
             cur_region = a          # 지역명이 비어 있는 줄은 바로 위 지역을 이어받음(병합 셀 대비)
         if cur_region and (b or c):
             rows.append((cur_region, b, c))
-    df_data = pd.DataFrame(rows, columns=['지역', '부서', '기관'])
+    df_data = pd.DataFrame(rows, columns=['지역', '기관', '부서'])
 
     regions = []
     for r in df_data['지역'].tolist():
@@ -250,7 +257,7 @@ def apply_region(df_data, region):
     raw_sub_depts = [x for x in df_local['부서'].tolist() if x]
 
     if not raw_agencies:
-        raise AppError("기관 없음", f"기관현황.xlsx에 '{region}' 지역의 기관(C열)이 없습니다.")
+        raise AppError("기관 없음", f"기관현황.xlsx에 '{region}' 지역의 기관(B열)이 없습니다.")
 
     raw_agencies.extend(ALWAYS_INCLUDED_AGENCIES)
 
