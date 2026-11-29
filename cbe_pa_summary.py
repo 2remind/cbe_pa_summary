@@ -2,12 +2,6 @@
 """
 충북교육청 지방공무원 인사발령 정리 자동화 프로그램
 
-[필요한 라이브러리 설치]
-    pip install pandas openpyxl customtkinter tkinterdnd2 pywin32
-
-[exe 만들 때 권장 옵션]
-    pyinstaller --onefile --noconsole --collect-all tkinterdnd2 --collect-all customtkinter cbe_pa_summary.py
-
 [실행 조건]
     - exe(또는 py)와 같은 폴더에 '기관현황.xlsx' 파일이 있어야 합니다.
     - 아래아한글(HWP)이 설치된 PC에서 실행해야 합니다.
