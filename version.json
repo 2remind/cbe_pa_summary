@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.1.1",
   "download_url": "https://github.com/2remind/cbe_pa_summary/releases/latest",
-  "notes": "충북교육청 전용 프로그램임을 명시"
+  "notes": "화면 맨 아래 안내 문구가 가려지던 문제 수정"
 }

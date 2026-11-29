@@ -5,7 +5,7 @@
 충북교육청 인사발령서(한글 파일)에서 **선택한 지역의 전입·전출을 직급·직렬별로 자동 분류·정렬**하여 엑셀로 만들어 주는 Windows용 프로그램입니다.
 복잡한 설정 없이, 인사발령서를 창 위로 끌어다 놓고 **[정리 시작]** 만 누르면 됩니다.
 
-> 현재 버전: **2.1.0**
+> 현재 버전: **2.1.1**
 
 ![인사발령 정리 실행 화면](images/screenshot.png)
 
@@ -134,9 +134,9 @@ https://raw.githubusercontent.com/2remind/cbe_pa_summary/main/version.json
 
 ```json
 {
-  "version": "2.1.0",
+  "version": "2.1.1",
   "download_url": "https://github.com/2remind/cbe_pa_summary/releases/latest",
-  "notes": "충북교육청 전용 프로그램임을 명시"
+  "notes": "화면 맨 아래 안내 문구가 가려지던 문제 수정"
 }
 ```
 

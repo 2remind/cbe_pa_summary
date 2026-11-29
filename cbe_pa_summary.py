@@ -40,7 +40,7 @@ from datetime import datetime
 # ==================================================
 # ★ 업데이트 확인 설정 (버전을 올릴 때는 아래 current_version만 고치세요)
 # ==================================================
-current_version = "2.1.0"
+current_version = "2.1.1"
 version_info = "https://raw.githubusercontent.com/2remind/cbe_pa_summary/main/version.json"
 
 # --- ★ 실행 파일(.exe) 기준 현재 폴더 경로 찾기 ---
@@ -909,7 +909,7 @@ class App(ctk.CTk, TkinterDnD.DnDWrapper):
         self.TkdndVersion = TkinterDnD._require(self)
 
         self.title(f"충북교육청 지방공무원 인사발령 정리 자동화 v{current_version}")
-        self.geometry("780x640")
+        self.geometry("780x660")  # 맨 아래 상태 안내 문구까지 보이는 높이
         self.resizable(False, False)
         self.configure(fg_color=C_BG)
 
