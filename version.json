@@ -1,5 +1,5 @@
 {
-  "version": "2.2.0",
+  "version": "2.2.1",
   "download_url": "https://github.com/2remind/cbe_pa_summary/releases/latest",
-  "notes": "기관현황.xlsx의 열 순서 변경(B열: 기관명, C열: 부서명). 함께 받은 새 기관현황.xlsx를 사용해 주세요."
+  "notes": "프로그램 이름을 '충북교육청 지방공무원 인사발령 도우미'로 변경. (v2.1.1 이하에서 업데이트하면 함께 받은 새 기관현황.xlsx를 사용해 주세요.)"
 }
