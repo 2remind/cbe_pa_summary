@@ -1,8 +1,4 @@
+olefile
+openpyxl
 customtkinter
 tkinterdnd2
-pandas
-openpyxl
-pywin32
-
-# 배포용
-pyinstaller

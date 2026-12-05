@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest
+pyinstaller
+# tools/ 개발 도구 전용(한글 조작)
+pywin32
