@@ -49,3 +49,9 @@ def make_agency_xlsx():
         wb.save(p)
         return p
     return make
+
+
+@pytest.fixture(scope="session")
+def cheongju_summary(sample_appointments, agency_table):
+    from cbe_pa.classify import summarize_region
+    return summarize_region(sample_appointments, "청주", agency_table)
