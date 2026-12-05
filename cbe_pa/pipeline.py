@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Callable
 
 from .agencies import load_agency_table
 from .classify import Summary, summarize_region
@@ -24,11 +25,17 @@ def read_document(path: Path) -> list[Block]:
     raise AppError("파일 형식 확인", "한글 파일(hwp, hwpx)만 사용할 수 있습니다.")
 
 
-def prepare(notice_path: Path, region: str, agency_path: Path) -> Summary:
+def prepare(notice_path: Path, region: str, agency_path: Path,
+            progress: Callable[[str], None] | None = None) -> Summary:
+    """progress가 있으면 단계마다 "agency" → "notice" → "classify"로 알린다."""
+    step = progress or (lambda _: None)
+    step("agency")
     table = load_agency_table(agency_path)
     if region not in table.regions:
         raise AppError("지역 확인", f"기관현황.xlsx에 '{region}' 지역이 없습니다.\n지역을 다시 선택해주세요.")
+    step("notice")
     appointments = parse_notice(read_document(notice_path))
+    step("classify")
     return summarize_region(appointments, region, table)
 
 

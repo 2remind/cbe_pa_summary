@@ -35,3 +35,9 @@ def test_unsupported_extension(tmp_path):
     assert e.value.title == "파일 형식 확인"
     upper = tmp_path / "SAMPLE.HWP"; upper.write_bytes((FIXTURES / "sample.hwp").read_bytes())
     assert len(read_document(upper)) == len(read_document(FIXTURES / "sample.hwp"))
+
+
+def test_prepare_reports_steps(agency_path):
+    steps = []
+    prepare(FIXTURES / "sample.hwp", "청주", agency_path, progress=steps.append)
+    assert steps == ["agency", "notice", "classify"]
