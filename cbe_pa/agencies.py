@@ -107,6 +107,7 @@ def load_agency_table(path: Path) -> AgencyTable:
         wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
         try:
             ws = wb["기관현황"] if "기관현황" in wb.sheetnames else wb.worksheets[0]
+            ws.reset_dimensions()   # 다른 프로그램이 저장한 시트 크기 정보가 틀려도 끝까지 읽기
             rows = list(ws.iter_rows(values_only=True))
         finally:
             wb.close()

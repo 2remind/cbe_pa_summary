@@ -8,7 +8,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from .docmodel import Block, Cell, Paragraph, Table, TextBox, join_paragraphs
-from .errors import HWP_BROKEN_MESSAGE, HWP_FORMAT_MESSAGE, AppError
+from .errors import (HWP_BROKEN_MESSAGE, HWP_FORMAT_MESSAGE, HWP_NOT_DOCUMENT_MESSAGE, HWP_PASSWORD_MESSAGE,
+                     AppError)
 
 HP = "{http://www.hancom.co.kr/hwpml/2011/paragraph}"
 _SECTION = re.compile(r"^Contents/section(\d+)\.xml$")
@@ -19,10 +20,10 @@ def _local(tag: str) -> str:
 
 
 def _t_text(t: ET.Element) -> str:
-    """hp:t 글자. 줄바꿈은 공백, 탭 등 그 밖의 제어 요소는 버린다(hwp5 읽기와 같게)."""
+    """hp:t 글자. 줄바꿈·탭은 공백, 그 밖의 제어 요소는 버린다(hwp5 읽기와 같게)."""
     out = [t.text or ""]
     for child in t:
-        if _local(child.tag) == "lineBreak":
+        if _local(child.tag) in ("lineBreak", "tab"):
             out.append(" ")
         out.append(child.tail or "")
     return "".join(out)
@@ -86,6 +87,8 @@ def read_hwpx(path: Path) -> list[Block]:
     path = Path(path)
     try:
         with zipfile.ZipFile(path) as z:
+            if "META-INF/manifest.xml" in z.namelist() and b"encryption-data" in z.read("META-INF/manifest.xml"):
+                raise AppError("한글 파일 확인", HWP_PASSWORD_MESSAGE)
             sections = sorted(((int(m.group(1)), n) for n in z.namelist() if (m := _SECTION.match(n))))
             if not sections:
                 raise AppError("한글 파일 확인", HWP_FORMAT_MESSAGE)
@@ -95,7 +98,7 @@ def read_hwpx(path: Path) -> list[Block]:
     except AppError:
         raise
     except zipfile.BadZipFile as e:
-        raise AppError("한글 파일 확인", HWP_FORMAT_MESSAGE) from e
+        raise AppError("한글 파일 확인", HWP_NOT_DOCUMENT_MESSAGE) from e
     except OSError as e:
         raise AppError("한글 파일 확인", f"파일을 열 수 없습니다.\n{e}") from e
     except (ET.ParseError, ValueError, AttributeError, KeyError) as e:

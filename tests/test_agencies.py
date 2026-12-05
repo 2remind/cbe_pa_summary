@@ -61,3 +61,17 @@ def test_locked_agency_file(monkeypatch, tmp_path, make_agency_xlsx):
     monkeypatch.setattr("cbe_pa.agencies.openpyxl.load_workbook", lambda *a, **k: (_ for _ in ()).throw(PermissionError()))
     with pytest.raises(AppError) as e: load_agency_table(p)
     assert e.value.title == "파일 열림 오류"
+
+
+def test_stale_sheet_dimension(tmp_path, make_agency_xlsx):
+    """다른 프로그램이 저장해 시트 크기 정보가 실제보다 작아도 모든 줄을 읽는다."""
+    import re, zipfile
+    src = make_agency_xlsx(tmp_path, [("지역", "기관명", "부서명"), ("가", "가초", None), ("나", "나초", None)])
+    dst = tmp_path / "stale.xlsx"
+    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w") as zout:
+        for item in zin.infolist():
+            data = zin.read(item.filename)
+            if item.filename == "xl/worksheets/sheet1.xml":
+                data = re.sub(rb'<dimension ref="[^"]*"/>', b'<dimension ref="A1:C2"/>', data)
+            zout.writestr(item, data)
+    assert load_agency_table(dst).regions == ["가", "나"]

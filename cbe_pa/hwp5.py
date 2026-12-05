@@ -10,7 +10,8 @@ from pathlib import Path
 import olefile
 
 from .docmodel import Block, CellBuilder, Paragraph, TableBuilder, TextBoxBuilder, finish
-from .errors import HWP_BROKEN_MESSAGE, HWP_FORMAT_MESSAGE, AppError
+from .errors import (HWP_BROKEN_MESSAGE, HWP_DRM_MESSAGE, HWP_FORMAT_MESSAGE, HWP_NOT_DOCUMENT_MESSAGE,
+                     HWP_PASSWORD_MESSAGE, AppError)
 
 SIGNATURE = b"HWP Document File"
 
@@ -21,6 +22,10 @@ TAG_TABLE = 0x4D
 
 # 2바이트(1글자)로 끝나는 제어 문자. 나머지 1~31은 16바이트 확장 제어.
 _CHAR_CONTROLS = {0, 10, 13, 24, 25, 26, 27, 28, 29, 30, 31}
+_TAB = 9
+
+# FileHeader 속성: DRM 보안 문서(4), 공인인증서 암호화(8), 공인인증서 DRM 보안 문서(10)
+_DRM_FLAGS = 1 << 4 | 1 << 8 | 1 << 10
 
 
 def check_file_header(header: bytes) -> None:
@@ -32,11 +37,12 @@ def check_file_header(header: bytes) -> None:
         raise AppError("한글 파일 확인", HWP_FORMAT_MESSAGE)
     flags = struct.unpack_from("<I", header, 36)[0]
     if flags & 0b010:
-        raise AppError("한글 파일 확인",
-                       "암호가 걸린 한글 문서는 읽을 수 없습니다.\n한글에서 암호를 해제하고 다시 저장한 뒤 넣어 주세요.")
+        raise AppError("한글 파일 확인", HWP_PASSWORD_MESSAGE)
     if flags & 0b100:
         raise AppError("한글 파일 확인",
                        "배포용 문서는 읽을 수 없습니다.\n한글에서 일반 문서로 저장한 뒤 다시 넣어 주세요.")
+    if flags & _DRM_FLAGS:
+        raise AppError("한글 파일 확인", HWP_DRM_MESSAGE)
 
 
 def _records(data: bytes):
@@ -62,6 +68,8 @@ def _para_text(b: bytes) -> str:
                     out.append(" ")
                 i += 2
             else:
+                if c == _TAB:
+                    out.append(" ")
                 i += 16
         else:
             out.append(chr(c))
@@ -131,7 +139,9 @@ def read_hwp5(path: Path) -> list[Block]:
     except OSError as e:
         raise AppError("한글 파일 확인", f"파일을 열 수 없습니다.\n{e}") from e
     if not is_ole:
-        raise AppError("한글 파일 확인", HWP_FORMAT_MESSAGE)
+        with open(path, "rb") as f:
+            old_hwp = f.read(len(SIGNATURE)) == SIGNATURE   # 한글 97 이전 형식
+        raise AppError("한글 파일 확인", HWP_FORMAT_MESSAGE if old_hwp else HWP_NOT_DOCUMENT_MESSAGE)
     try:
         with olefile.OleFileIO(str(path)) as ole:
             if not ole.exists("FileHeader"):

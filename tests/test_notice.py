@@ -52,3 +52,33 @@ def test_no_notice_tables():
     with pytest.raises(AppError) as e:
         parse_notice([Paragraph("회의록"), Table(1, 1, (Cell(0, 0, 1, 1, "안건"),))])
     assert e.value.title == "인사발령서 확인"
+
+
+def _rename_header(blocks, old, new):
+    """첫 발령 표의 0행 머리글 old를 new로 바꾼 블록 목록."""
+    from dataclasses import replace
+    out, done = [], False
+    for b in blocks:
+        if isinstance(b, Table) and not done:
+            b = replace(b, cells=tuple(replace(c, text=new) if c.row == 0 and c.text.replace(" ", "") == old else c
+                                       for c in b.cells))
+            done = True
+        out.append(b)
+    return out
+
+
+@pytest.mark.parametrize("old,new", [("임용일자", "발령일자"), ("일련번호", "연번"), ("일련번호", "순번")])
+def test_optional_header_variants_keep_rows(sample_blocks, old, new):
+    assert len(parse_notice(_rename_header(sample_blocks, old, new))) == 107
+
+
+def test_date_header_synonym_keeps_date(sample_blocks):
+    first = parse_notice(_rename_header(sample_blocks, "임용일자", "발령일자"))[0]
+    assert (first.name, first.date) == ("이교육", "2025.01.01.")
+
+
+@pytest.mark.parametrize("old,new", [("현직", "현소속"), ("임용사항", "발령사항")])
+def test_unknown_required_header_is_reported(sample_blocks, old, new):
+    with pytest.raises(AppError) as e:
+        parse_notice(_rename_header(sample_blocks, old, new))
+    assert e.value.title == "인사발령서 확인" and new in str(e.value)

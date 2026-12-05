@@ -2,7 +2,9 @@ import pytest
 
 from cbe_pa.docmodel import Paragraph, Table, TextBox
 from cbe_pa.errors import AppError
-from cbe_pa.hwp5 import check_file_header, read_hwp5
+import struct
+
+from cbe_pa.hwp5 import _para_text, check_file_header, read_hwp5
 
 
 def test_counts(sample_blocks):
@@ -37,7 +39,8 @@ def test_korean_path(sample_hwp, tmp_path):
     assert len(read_hwp5(p)) == len(read_hwp5(sample_hwp))
 
 
-@pytest.mark.parametrize("flags,word", [(0b011, "암호"), (0b101, "배포용")])
+@pytest.mark.parametrize("flags,word", [(0b011, "암호"), (0b101, "배포용"),
+                                        (0b1_0001, "보안"), (1 << 8 | 1, "보안"), (1 << 10 | 1, "보안")])
 def test_protected_documents(flags, word):
     header = b"HWP Document File".ljust(32, b"\0") + bytes([0, 1, 1, 5]) + flags.to_bytes(4, "little")
     with pytest.raises(AppError) as e:
@@ -50,3 +53,15 @@ def test_not_ole_file(tmp_path):
     with pytest.raises(AppError) as e:
         read_hwp5(p)
     assert "5.0" in str(e.value)
+
+
+def test_drm_wrapped_file_hint(tmp_path):
+    p = tmp_path / "x.hwp"; p.write_bytes(b"DRMONE" + bytes(600))
+    with pytest.raises(AppError) as e:
+        read_hwp5(p)
+    assert "5.0" in str(e.value) and "보안" in str(e.value)
+
+
+def test_tab_becomes_space():
+    tab = struct.pack("<H", 9) + bytes(14)
+    assert _para_text("청주교육지원청".encode("utf-16le") + tab + "행정국".encode("utf-16le")) == "청주교육지원청 행정국"
