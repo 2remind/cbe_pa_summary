@@ -1,15 +1,16 @@
 # 진행 상황: 인사발령 도우미 v3.0.0 새로 만들기
 
 - 마지막 갱신: 2026-12-05
-- 작업 브랜치: `rewrite` (`main`은 v2.2.1 그대로)
-- 상태: **구현과 점검 완료, 출시 전.** main 병합·릴리즈는 아직 하지 않음
+- 작업 브랜치: `main` (`rewrite`는 main에 병합함)
+- 상태: **v3.0.0 출시 완료** ([릴리즈](https://github.com/2remind/cbe_pa_summary/releases/tag/v3.0.0))
 
 ## 다른 컴퓨터에서 이어 가는 방법
 
 ```powershell
 cd C:\Dev\cbe_pa_summary
 git fetch
-git switch rewrite
+git switch main
+git pull
 pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest
 ```
@@ -102,19 +103,7 @@ python -m pytest
 
 ## 앞으로 해야 할 일
 
-### 1. 출시 (사용자 승인 후)
-
-`C:\Dev\CLAUDE.md`의 순서를 따릅니다.
-
-1. `version.json`, `README.md`, `docs/change.md`, `images/screenshot.png`를 다시 살펴봅니다. 이미 v3.0.0으로 고쳐져 있습니다.
-2. `rewrite`를 main에 병합합니다. 아직 main은 푸시하지 않습니다.
-3. GitHub에 `v3.0.0` **초안** 릴리즈를 만들고 `cbe_pa_summary_v3.0.0.zip`을 올립니다.
-4. main을 푸시합니다(소스와 `version.json`).
-5. 릴리즈를 바로 게시합니다.
-
-**주의:** main의 `version.json`이 바뀌는 순간 기존 사용자에게 새 버전 안내가 뜹니다. 그래서 zip을 초안 릴리즈에 먼저 올린 다음에 main을 푸시합니다.
-
-### 2. 나중에 손볼 작은 문제 (고치지 않고 남긴 것)
+### 나중에 손볼 작은 문제 (고치지 않고 남긴 것)
 
 - 기본 유니코드 범위 밖의 드문 글자가 있으면 저장 오류가 납니다.
 - 특정 형태로 깨진 hwpx는 일반 "프로그램 오류" 안내가 뜹니다.
