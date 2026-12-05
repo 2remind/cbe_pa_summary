@@ -16,3 +16,9 @@ def sample_hwp() -> Path:
 @pytest.fixture(scope="session")
 def sample_blocks(sample_hwp):
     return read_hwp5(sample_hwp)
+
+
+@pytest.fixture(scope="session")
+def sample_appointments(sample_blocks):
+    from cbe_pa.notice import parse_notice
+    return parse_notice(sample_blocks)
