@@ -48,5 +48,9 @@ def save(summary: Summary, path: Path) -> None:
     try:
         write_report(summary, path)
     except PermissionError as e:
+        if not path.exists():   # 열려 있는 파일이 없는데 막혔으면 폴더에 쓸 권한이 없는 것
+            raise AppError("저장 위치 오류",
+                           f"'{path.parent}' 폴더에 저장할 수 없습니다.\n다른 폴더를 선택해 주세요.\n"
+                           "(옵션에서 '직접 선택하여 저장'을 고르면 저장할 폴더를 정할 수 있습니다.)") from e
         raise AppError("파일 열림 오류",
                        f"'{path.name}' 파일이 이미 열려 있어 저장할 수 없습니다.\n엑셀을 완전히 종료하고 다시 실행해주세요.") from e
