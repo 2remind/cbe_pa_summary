@@ -18,7 +18,7 @@ from . import __version__
 from .agencies import load_agency_table
 from .classify import Summary
 from .errors import AppError
-from .paths import agency_file, settings_file
+from .paths import agency_file, ensure_agency_file, is_packaged, settings_file
 from .pipeline import output_path, prepare, save
 from .settings import Settings, load_settings, save_settings
 from .updater import check_update
@@ -279,6 +279,9 @@ class App(*_Base):
 
     # ---------- 새 버전 확인 ----------
     def _start_update_check(self) -> None:
+        if is_packaged():   # 스토어 앱은 스토어가 업데이트를 알린다
+            return
+
         def work():
             info = check_update(__version__)
             if info is not None:
@@ -361,6 +364,7 @@ class App(*_Base):
 
 
 def main() -> None:
+    ensure_agency_file()
     try:
         regions = load_agency_table(agency_file()).regions
     except AppError as e:
