@@ -18,7 +18,8 @@ from . import __version__
 from .agencies import load_agency_table
 from .classify import Summary
 from .errors import AppError
-from .paths import agency_file, ensure_agency_file, is_packaged, settings_file
+from .agency_sync import sync_agency_file
+from .paths import agency_file, is_packaged, settings_file
 from .pipeline import output_path, prepare, save
 from .settings import Settings, load_settings, save_settings
 from .updater import check_update
@@ -160,7 +161,10 @@ class App(*_Base):
                      font=ctk.CTkFont(FONT, 11), text_color=C_SUB).pack(anchor="w", padx=18, pady=(6, 0))
         ctk.CTkButton(side, text="기관현황 열기", height=36, corner_radius=10, font=ctk.CTkFont(FONT, 14, "bold"),
                       fg_color=C_SOFT, hover_color=C_SOFT_HOVER, text_color=C_ACCENT,
-                      command=self.open_agency_file).pack(fill="x", padx=18, pady=(18, 20))
+                      command=self.open_agency_file).pack(fill="x", padx=18, pady=(14, 0))
+        ctk.CTkButton(side, text="기관현황 폴더 열기", height=36, corner_radius=10, font=ctk.CTkFont(FONT, 14, "bold"),
+                      fg_color=C_SOFT, hover_color=C_SOFT_HOVER, text_color=C_ACCENT,
+                      command=self.open_agency_folder).pack(fill="x", padx=18, pady=(8, 20))
 
         # 옵션
         opt = ctk.CTkFrame(self, fg_color=C_CARD, corner_radius=14, border_width=1, border_color=C_BORDER)
@@ -230,6 +234,13 @@ class App(*_Base):
             os.startfile(path)
         except Exception as e:
             messagebox.showerror("열기 실패", f"기관현황.xlsx를 여는 데 실패했습니다.\n{e}", parent=self)
+
+    def open_agency_folder(self) -> None:
+        folder = agency_file().parent
+        try:
+            os.startfile(folder)
+        except Exception as e:
+            messagebox.showerror("열기 실패", f"기관현황.xlsx가 있는 폴더를 여는 데 실패했습니다.\n{folder}\n{e}", parent=self)
 
     def refresh_regions(self) -> bool:
         try:
@@ -364,7 +375,9 @@ class App(*_Base):
 
 
 def main() -> None:
-    ensure_agency_file()
+    if is_packaged():
+        from .sync_dialog import ask_overwrite
+        sync_agency_file(ask=ask_overwrite)
     try:
         regions = load_agency_table(agency_file()).regions
     except AppError as e:
