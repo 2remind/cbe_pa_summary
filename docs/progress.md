@@ -18,6 +18,16 @@ pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest
 ```
 
+`C:\Dev\cbe_pa_summary`가 없으면 먼저 `git clone https://github.com/2remind/cbe_pa_summary.git`으로 받고, 커밋 이메일을 GitHub 비공개용 주소로 설정합니다.
+
+회사에서 이어 갈 때는 **아래 '점검 상태'의 남은 점검부터** 합니다.
+
+- `.\build.bat`으로 exe를 새로 빌드합니다(`dist`는 git에 없음).
+- exe는 `APPDATA` 환경 변수를 임시 폴더로 바꿔 실행해 실제 설정을 건드리지 않습니다.
+- 창은 되도록 창 메시지와 PrintWindow로 백그라운드에서 다룹니다. 실제 마우스 끌기 점검은 시작 전에 사용자에게 알려 확인받습니다.
+- 정리 결과 점검에는 `tests\fixtures\sample.hwp`를 씁니다.
+- 업무 PC에서 점검할 때도 실제 인사발령서나 개인정보는 커밋하지 않습니다.
+
 ## 점검 상태
 - 빌드한 exe로 확인: 결과 엑셀이 A1부터이고 제목 행 1~2 반복, 비고에 기간 없음, Excel PDF 내보내기의 쪽 배치 정상. `exe`에 담긴 xlsx는 `기관현황.xlsx` 하나.
 - exe 점검은 중간에 사용자가 중지함. **exe로 아직 확인하지 않은 것**:
