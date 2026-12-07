@@ -2,7 +2,9 @@
 
 ## 📥 다운로드 및 설치 방법
 
-**Microsoft Store**에서 `충북교육청 지방공무원 인사발령 도우미`를 검색해 설치합니다. 업데이트는 Microsoft Store가 해 줍니다.
+**[👉 Microsoft Store에서 설치하기](https://apps.microsoft.com/detail/9PCGT3VPXF5J?hl=ko-kr&gl=KR)**
+
+업데이트는 Microsoft Store가 해 줍니다.
 
 ---
 

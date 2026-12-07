@@ -46,5 +46,7 @@
 이 제목 아래의 내용은 사람이 적은 것으로, 다시 생성할 때 보존합니다.
 
 - 작업 지침은 상위 작업 폴더의 `CLAUDE.md`(별도 저장소)를 따릅니다.
+- 화면이 바뀌었으면 `images/screenshot.png`와 스토어용 스크린샷(`images/store/`)을 다시 찍습니다.
+- 스토어 주소는 `https://apps.microsoft.com/detail/<msix/identity.json의 store_id>`입니다.
 - 버전을 올려 푸시하기 전에 `README.md`, `docs/change.md`, `images/screenshot.png`를 살펴보고 필요한 것은 함께 커밋합니다.
 - 공개 저장소입니다. 실제 인사발령서나 개인정보를 커밋하지 않습니다.

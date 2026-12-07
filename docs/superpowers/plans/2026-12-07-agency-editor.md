@@ -343,12 +343,10 @@ def test_source_not_mutated():
 
 ### Task 9: 문서와 최종 점검
 
-**Files:** Modify `README.md`, `docs/privacy.md`, `docs/store_listing.md`, `docs/progress.md`, `AGENTS.md`, `cbe_pa/AGENTS.md`, `C:\Dev\CLAUDE.md`
+**Files:** Modify `README.md`, `docs/privacy.md`, `docs/store_listing.md`, `docs/progress.md`, `AGENTS.md`, `cbe_pa/AGENTS.md`
 
 - [ ] **Step 1:** README: 사용법의 [기관현황 편집]·항상 기억, '기관현황.xlsx 작성 방법'을 편집 창·엑셀 불러오기 안내로 교체, '기관현황.xlsx가 있는 곳' 절 삭제.
 - [ ] **Step 2:** `privacy.md` 3절 표를 `%APPDATA%` 두 파일과 백업으로, 삭제 시 설명(스토어 앱은 함께 지워짐)으로 교체하고 시행일 갱신. `store_listing.md`의 설명·기관현황 파일 절·인증 메모를 갱신하고 4번 스크린샷은 `다시 찍어야 함`으로 표시.
-- [ ] **Step 3:** `C:\Dev\CLAUDE.md`의 인사발령 도우미 절 관련 문구를 바꾼 뒤 그 저장소에서 커밋·푸시(사용자 승인됨):
-  - `` - `기관현황.xlsx`를 고치면 exe를 다시 빌드하고 스토어 MSIX를 새로 만든다. ``
-  - `AGENTS.md`의 같은 내용(파일 표, Manual Notes)도 맞춘다.
+- [ ] **Step 3:** `AGENTS.md`의 `기관현황.xlsx` 설명(파일 표, 작업 안내)을 'exe에 넣는 기본 직제, 고치면 exe를 다시 빌드하고 MSIX를 새로 만듦'으로 맞춘다.
 - [ ] **Step 4:** 최종 점검: `python -m pytest -q`, `.\build.bat`, 빌드한 exe로 `tests\fixtures\sample.hwp` 정리 → 결과 엑셀이 A1부터이고 비고에 기간이 없음을 확인. 편집 → 저장 → 재실행 시 유지.
 - [ ] **Step 5:** `docs/progress.md` 갱신, 커밋·푸시.
