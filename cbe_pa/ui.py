@@ -14,11 +14,12 @@ from tkinter import filedialog, messagebox
 import customtkinter as ctk
 
 from . import __version__
-from .agencies import load_agency_table
+from .agencies import table_from_orgs
 from .classify import Summary
 from .errors import AppError
-from .agency_sync import sync_agency_file
-from .paths import agency_file, is_packaged, settings_file
+from .orgdata import OrgData, read_xlsx
+from .orgstore import OrgStore
+from .paths import bundled_orgs, orgs_file, settings_file
 from .pipeline import output_path, prepare, save
 from .settings import Settings, load_settings, save_settings
 
@@ -42,7 +43,6 @@ C_SOFT_HOVER = "#D6E1F8"
 
 STATUS_READY = "인사발령서를 선택하고 지역을 고른 뒤 [정리 시작]을 눌러주세요."
 STATUS_STEPS = {
-    "agency": "기관현황.xlsx를 읽고 있습니다...",
     "notice": "인사발령서를 읽고 있습니다...",
     "classify": "인사발령을 분류·정렬하고 있습니다...",
 }
@@ -58,7 +58,7 @@ def finish_message(summary: Summary, out_path: Path) -> str:
         parts.append("\n".join(lines))
     if summary.missing_agencies:
         parts.append(f"기관현황에 없는 기관: {', '.join(summary.missing_agencies)}\n"
-                     "기관현황.xlsx에 추가한 뒤 다시 정리해 주세요.")
+                     "[기관현황 편집]에서 추가한 뒤 다시 정리해 주세요.")
     return "\n\n".join(parts)
 
 
@@ -66,7 +66,7 @@ _Base = (ctk.CTk, TkinterDnD.DnDWrapper) if TkinterDnD is not None else (ctk.CTk
 
 
 class App(*_Base):
-    def __init__(self, regions: list[str]):
+    def __init__(self, store: OrgStore):
         super().__init__()
         self._dnd = False
         if TkinterDnD is not None:
@@ -81,18 +81,20 @@ class App(*_Base):
         self.resizable(False, False)
         self.configure(fg_color=C_BG)
 
-        self.regions = list(regions)
+        self.store = store
+        self.orgs: OrgData = self._load_orgs()
+        self.regions = list(self.orgs)
         self.hwp_path = ""
         self._loading = True
         self._events: queue.Queue = queue.Queue()
         self._busy = False
 
         saved = load_settings(settings_file())
-        region0 = saved.region if saved.region in self.regions else (self.regions[0] if self.regions else "")
-        self.var_region = tk.StringVar(value=region0)
+        self.var_region = tk.StringVar(value=saved.region)
         self.var_save_mode = tk.StringVar(value=saved.save_mode)
 
         self.build_ui()
+        self._select_region()
         if self._dnd:
             self.register_drop_targets(self)
 
@@ -131,7 +133,7 @@ class App(*_Base):
                                      text_color=C_SUB, wraplength=330)
         self.lbl_file.pack(pady=(0, 18), padx=12)
 
-        # 오른쪽: 지역 + 기관현황 열기
+        # 오른쪽: 지역
         side = ctk.CTkFrame(mid, fg_color=C_CARD, corner_radius=14, border_width=1, border_color=C_BORDER)
         side.grid(row=0, column=1, padx=(10, 0), sticky="nsew")
         ctk.CTkLabel(side, text="지역 선택", font=ctk.CTkFont(FONT, 14, "bold"),
@@ -143,17 +145,6 @@ class App(*_Base):
                                              fg_color=C_SOFT, button_color=C_ACCENT, button_hover_color=C_ACCENT_HOVER,
                                              text_color=C_TEXT)
         self.menu_region.pack(side="left", fill="x", expand=True)
-        ctk.CTkButton(row, text="↻", width=36, height=36, corner_radius=8, font=ctk.CTkFont(FONT, 16, "bold"),
-                      fg_color=C_SOFT, hover_color=C_SOFT_HOVER, text_color=C_ACCENT,
-                      command=self.refresh_regions).pack(side="left", padx=(6, 0))
-        ctk.CTkLabel(side, text="↻ : 기관현황.xlsx를 고친 뒤\n지역 목록 새로고침", justify="left",
-                     font=ctk.CTkFont(FONT, 11), text_color=C_SUB).pack(anchor="w", padx=18, pady=(6, 0))
-        ctk.CTkButton(side, text="기관현황 열기", height=36, corner_radius=10, font=ctk.CTkFont(FONT, 14, "bold"),
-                      fg_color=C_SOFT, hover_color=C_SOFT_HOVER, text_color=C_ACCENT,
-                      command=self.open_agency_file).pack(fill="x", padx=18, pady=(14, 0))
-        ctk.CTkButton(side, text="기관현황 폴더 열기", height=36, corner_radius=10, font=ctk.CTkFont(FONT, 14, "bold"),
-                      fg_color=C_SOFT, hover_color=C_SOFT_HOVER, text_color=C_ACCENT,
-                      command=self.open_agency_folder).pack(fill="x", padx=18, pady=(8, 20))
 
         # 옵션
         opt = ctk.CTkFrame(self, fg_color=C_CARD, corner_radius=14, border_width=1, border_color=C_BORDER)
@@ -211,34 +202,25 @@ class App(*_Base):
         if path:
             self.set_hwp(path)
 
-    def open_agency_file(self) -> None:
-        path = agency_file()
-        if not path.exists():
-            messagebox.showerror("파일 없음", "기관현황.xlsx 파일이 존재하지 않습니다.\n프로그램을 다시 실행해 주세요.", parent=self)
-            return
+    # ---------- 직제 ----------
+    def _load_orgs(self) -> OrgData:
+        """저장한 직제. 파일을 읽지 못하면 알리고 기본 직제를 쓴다(파일은 그대로 둔다)."""
         try:
-            os.startfile(path)
-        except Exception as e:
-            messagebox.showerror("열기 실패", f"기관현황.xlsx를 여는 데 실패했습니다.\n{e}", parent=self)
-
-    def open_agency_folder(self) -> None:
-        folder = agency_file().parent
-        try:
-            os.startfile(folder)
-        except Exception as e:
-            messagebox.showerror("열기 실패", f"기관현황.xlsx가 있는 폴더를 여는 데 실패했습니다.\n{folder}\n{e}", parent=self)
-
-    def refresh_regions(self) -> bool:
-        try:
-            regions = load_agency_table(agency_file()).regions
+            return self.store.load()
         except AppError as e:
-            messagebox.showerror(e.title, str(e), parent=self)
-            return False
-        self.regions = regions
-        self.menu_region.configure(values=regions)
-        if self.var_region.get() not in regions:
-            self.var_region.set(regions[0])
-        return True
+            messagebox.showerror(e.title, f"{e}\n\n기본 기관현황을 사용합니다.", parent=self)
+            return {region: list(names) for region, names in self.store.default.items()}
+
+    def _select_region(self) -> None:
+        """고른 지역이 직제에 없으면 첫 지역을 고른다."""
+        if self.var_region.get() not in self.regions:
+            self.var_region.set(self.regions[0] if self.regions else "")
+
+    def reload_regions(self) -> None:
+        self.orgs = self._load_orgs()
+        self.regions = list(self.orgs)
+        self.menu_region.configure(values=self.regions or [""])
+        self._select_region()
 
     def set_status(self, text: str) -> None:
         self.lbl_status.configure(text=text)
@@ -291,12 +273,13 @@ class App(*_Base):
             out_dir = notice.parent
 
         region = self.var_region.get()
+        table = table_from_orgs(self.orgs)
         self._busy = True
         self.btn_run.configure(state="disabled", text="처리 중입니다...")
 
         def work():
             try:
-                summary = prepare(notice, region, agency_file(),
+                summary = prepare(notice, region, table,
                                   progress=lambda step: self._post(self.set_status, STATUS_STEPS[step]))
                 self._post(self._finish, summary, out_dir)
             except AppError as e:
@@ -343,19 +326,12 @@ class App(*_Base):
 
 
 def main() -> None:
-    if is_packaged():
-        from .sync_dialog import ask_overwrite
-        sync_agency_file(ask=ask_overwrite)
     try:
-        regions = load_agency_table(agency_file()).regions
+        store = OrgStore(orgs_file(), read_xlsx(bundled_orgs()))
     except AppError as e:
         root = tk.Tk()
         root.withdraw()
-        if e.title == "파일 없음":
-            messagebox.showerror("파일 없음", "기관현황.xlsx 파일이 없어 프로그램을 종료합니다.\n\n"
-                                            "프로그램을 다시 설치해 주세요.")
-        else:
-            messagebox.showerror(e.title, f"{e}\n\n프로그램을 종료합니다.")
+        messagebox.showerror(e.title, f"{e}\n\n프로그램을 종료합니다. 다시 설치해 주세요.")
         sys.exit()
     ctk.set_appearance_mode("light")
-    App(regions).mainloop()
+    App(store).mainloop()

@@ -8,6 +8,12 @@ FIXTURES = Path(__file__).parent / "fixtures"
 ROOT = Path(__file__).parent.parent
 
 
+@pytest.fixture(autouse=True)
+def temp_appdata(tmp_path, monkeypatch):
+    """시험이 사용자의 %APPDATA%를 건드리지 않게 한다."""
+    monkeypatch.setenv("APPDATA", str(tmp_path / "appdata"))
+
+
 @pytest.fixture(scope="session")
 def sample_hwp() -> Path:
     return FIXTURES / "sample.hwp"
@@ -31,8 +37,9 @@ def agency_path() -> Path:
 
 @pytest.fixture(scope="session")
 def agency_table(agency_path):
-    from cbe_pa.agencies import load_agency_table
-    return load_agency_table(agency_path)
+    from cbe_pa.agencies import table_from_orgs
+    from cbe_pa.orgdata import read_xlsx
+    return table_from_orgs(read_xlsx(agency_path))
 
 
 @pytest.fixture

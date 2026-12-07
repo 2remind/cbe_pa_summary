@@ -129,3 +129,47 @@ def test_stale_sheet_dimension(tmp_path, make_agency_xlsx):
                 data = re.sub(rb'<dimension ref="[^"]*"/>', b'<dimension ref="A1:C2"/>', data)
             zout.writestr(item, data)
     assert list(read_xlsx(dst)) == ["가", "나"]
+
+
+@pytest.mark.parametrize("title", [None, "비고"])
+def test_third_column_with_values_is_departments(title):
+    """C열 제목에 '부서'가 없어도 값이 있으면 부서다(예전 읽기는 늘 C열을 읽었다)."""
+    rows = [("지역", "기관명", title), ("가", "가교육지원청", None), (None, "가초", "행정과")]
+    assert from_rows(rows) == {"가": ["가교육지원청", "행정과", "가초"]}
+
+
+def test_written_values_stay_text(tmp_path):
+    p = tmp_path / "t.xlsx"
+    orgs = {"=가": ["=1+1", "#N/A", "가초"]}
+    write_xlsx(p, orgs)
+    assert same(read_xlsx(p), orgs)
+
+
+@pytest.mark.parametrize("make, title", [
+    (lambda p: None, "파일 없음"),
+    (lambda p: p.write_bytes(b"not a zip"), "엑셀 읽기 오류"),
+    (lambda p: openpyxl.Workbook().save(p), "엑셀 형식 오류"),
+    (lambda p: _save_rows(p, [("지역", "부서명", "기관명")]), "엑셀 양식 확인"),
+])
+def test_errors_name_the_given_file(tmp_path, make, title):
+    p = tmp_path / "내 목록.xlsx"
+    make(p)
+    with pytest.raises(AppError) as e: read_xlsx(p)
+    assert e.value.title == title
+    assert "내 목록.xlsx" in str(e.value) and "기관현황.xlsx" not in str(e.value)
+    assert "다시 실행" not in str(e.value)
+
+
+def test_locked_error_names_the_given_file(monkeypatch, tmp_path):
+    p = tmp_path / "내 목록.xlsx"
+    p.write_bytes(b"")
+    monkeypatch.setattr("cbe_pa.orgdata.openpyxl.load_workbook", lambda *a, **k: (_ for _ in ()).throw(PermissionError()))
+    with pytest.raises(AppError) as e: read_xlsx(p)
+    assert "'내 목록.xlsx'" in str(e.value)
+
+
+def _save_rows(path, rows):
+    wb = openpyxl.Workbook()
+    for row in rows:
+        wb.active.append(row)
+    wb.save(path)

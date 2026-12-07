@@ -32,17 +32,20 @@ def _cell(row: tuple, i: int) -> str:
     return "" if v is None else clean_name(str(v))
 
 
-def from_rows(rows: list[tuple]) -> OrgData:
-    """1행(제목)을 포함한 줄들. 두 열(지역, 기관·부서)과 세 열(지역, 기관, 부서) 양식을 받는다."""
+def from_rows(rows: list[tuple], file: str = _FILE) -> OrgData:
+    """1행(제목)을 포함한 줄들. 두 열(지역, 기관·부서)과 세 열(지역, 기관, 부서) 양식을 받는다.
+
+    file은 안내 문구에 쓸 파일 이름이다.
+    """
     header = rows[0] if rows else ()
     if "부서" in _cell(header, 1) and "기관" in _cell(header, 2):
         raise AppError("엑셀 양식 확인",
-                       f"{_FILE}가 예전 양식입니다. (B열: 부서명, C열: 기관명)\n"
+                       f"{file}가 예전 양식입니다. (B열: 부서명, C열: 기관명)\n"
                        "B열과 C열을 서로 맞바꿔 B열에 기관(학교)명, C열에 부서명이 오도록 저장해주세요.")
     if max((len(r) for r in rows), default=0) < 2:
-        raise AppError("엑셀 형식 오류", f"{_FILE}의 A열(지역명), B열(기관·부서명) 형식이 아닙니다.")
+        raise AppError("엑셀 형식 오류", f"{file}의 A열(지역명), B열(기관·부서명) 형식이 아닙니다.")
 
-    three = "부서" in _cell(header, 2)
+    three = "부서" in _cell(header, 2) or any(_cell(row, 2) for row in rows[1:])
     columns: dict[str, tuple[list[str], list[str]]] = {}   # 지역 → (B열, C열)
     region = ""
     for row in rows[1:]:
@@ -52,10 +55,10 @@ def from_rows(rows: list[tuple]) -> OrgData:
         b, c = columns.setdefault(region, ([], []))
         if _cell(row, 1):
             b.append(_cell(row, 1))
-        if three and _cell(row, 2):
+        if _cell(row, 2):
             c.append(_cell(row, 2))
     if not columns:
-        raise AppError("엑셀 형식 오류", f"{_FILE}의 A열(2행부터)에서 지역명을 찾지 못했습니다.")
+        raise AppError("엑셀 형식 오류", f"{file}의 A열(2행부터)에서 지역명을 찾지 못했습니다.")
 
     orgs: OrgData = {}
     for region, (b, c) in columns.items():
@@ -69,7 +72,7 @@ def from_rows(rows: list[tuple]) -> OrgData:
 def read_xlsx(path: Path) -> OrgData:
     path = Path(path)
     if not path.exists():
-        raise AppError("파일 없음", f"{_FILE} 파일이 존재하지 않습니다.\n프로그램을 다시 실행해 주세요.")
+        raise AppError("파일 없음", f"{path.name} 파일이 존재하지 않습니다.")
     try:
         wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
         try:
@@ -80,10 +83,10 @@ def read_xlsx(path: Path) -> OrgData:
             wb.close()
     except PermissionError as e:
         raise AppError("파일 열림 오류",
-                       f"'{_FILE}' 파일을 읽을 수 없습니다.\n엑셀에서 열려 있다면 저장 후 닫고 다시 시도해주세요.") from e
+                       f"'{path.name}' 파일을 읽을 수 없습니다.\n엑셀에서 열려 있다면 저장 후 닫고 다시 시도해주세요.") from e
     except Exception as e:
-        raise AppError("엑셀 읽기 오류", f"'{_FILE}' 분석 중 오류가 발생했습니다.\n{e}") from e
-    return from_rows(rows)
+        raise AppError("엑셀 읽기 오류", f"'{path.name}' 분석 중 오류가 발생했습니다.\n{e}") from e
+    return from_rows(rows, path.name)
 
 
 def write_xlsx(path: Path, orgs: OrgData) -> None:
@@ -95,6 +98,9 @@ def write_xlsx(path: Path, orgs: OrgData) -> None:
     for region, names in orgs.items():
         for name in names or [None]:
             ws.append((region, name))
+            for cell in ws[ws.max_row]:
+                if cell.value is not None:
+                    cell.data_type = "s"   # "="로 시작해도 수식이 아니라 글자
     ws.column_dimensions["A"].width = 12
     ws.column_dimensions["B"].width = 30
     try:

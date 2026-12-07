@@ -151,7 +151,6 @@ def main() -> None:
     shutil.rmtree(stage, ignore_errors=True)
     stage.mkdir(parents=True)
     shutil.copy2(exe, stage / exe.name)
-    shutil.copy2(ROOT / "기관현황.xlsx", stage / "기관현황.xlsx")
     make_assets(stage / "Assets")
     fields = {k: escape(str(v), {'"': "&quot;"}) for k, v in ident.items() if not k.startswith("_")}
     (stage / "AppxManifest.xml").write_text(MANIFEST.format(version=version, bg=BG, **fields), encoding="utf-8")

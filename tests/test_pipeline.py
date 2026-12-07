@@ -8,15 +8,16 @@ from cbe_pa.pipeline import output_path, prepare, read_document, save
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
-def test_prepare_hwp_and_hwpx_same(agency_path):
-    a = prepare(FIXTURES / "sample.hwp", "청주", agency_path)
-    b = prepare(FIXTURES / "sample.hwpx", "청주", agency_path)
+def test_prepare_hwp_and_hwpx_same(agency_table):
+    a = prepare(FIXTURES / "sample.hwp", "청주", agency_table)
+    b = prepare(FIXTURES / "sample.hwpx", "청주", agency_table)
     assert a == b
 
 
-def test_unknown_region(agency_path):
-    with pytest.raises(AppError) as e: prepare(FIXTURES / "sample.hwp", "서울", agency_path)
+def test_unknown_region(agency_table):
+    with pytest.raises(AppError) as e: prepare(FIXTURES / "sample.hwp", "서울", agency_table)
     assert e.value.title == "지역 확인"
+    assert str(e.value) == "기관현황에 '서울' 지역이 없습니다." + chr(10) + "지역을 다시 선택해주세요."
 
 
 def test_output_path(cheongju_summary, tmp_path):
@@ -49,7 +50,7 @@ def test_unsupported_extension(tmp_path):
     assert len(read_document(upper)) == len(read_document(FIXTURES / "sample.hwp"))
 
 
-def test_prepare_reports_steps(agency_path):
+def test_prepare_reports_steps(agency_table):
     steps = []
-    prepare(FIXTURES / "sample.hwp", "청주", agency_path, progress=steps.append)
-    assert steps == ["agency", "notice", "classify"]
+    prepare(FIXTURES / "sample.hwp", "청주", agency_table, progress=steps.append)
+    assert steps == ["notice", "classify"]
