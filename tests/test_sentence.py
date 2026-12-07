@@ -6,10 +6,10 @@ from cbe_pa.sentence import appointed_rank, is_known_staying, is_leaving, summar
 # 설계 8.4절 비고 요약표
 @pytest.mark.parametrize("sentence,expected", [
     ("지방공무원임용령 제27조의2제1항제4호에 의하여 중앙교육연수원 파견근무를 명함 (2025.01.01.~2025.12.31.)",
-     "중앙교육연수원 파견 (2025.01.01.~2025.12.31.)"),
-    ("퇴직준비교육 파견근무를 명함 (2025.01.01.~2025.12.30.)", "퇴직준비교육 파견 (2025.01.01.~2025.12.30.)"),
+     "중앙교육연수원 파견"),
+    ("퇴직준비교육 파견근무를 명함 (2025.01.01.~2025.12.30.)", "퇴직준비교육 파견"),
     ("지방공무원법 제63조제2항제4호에 의하여 휴직을 명함 (2025.01.01.~2025.08.31.)",
-     "휴직 제63조제2항제4호 (2025.01.01.~2025.08.31.)"),
+     "휴직 제63조제2항제4호"),
     ("지방공무원법 제66조의2에 의하여 2024년 12월 31일자로 명예퇴직", ""),
     ("충청남도교육청 전출을 명함", "충청남도교육청"),
     ("4급(지방서기관)대우로 선발함", "4급(지방서기관) 대우"),
@@ -18,7 +18,7 @@ from cbe_pa.sentence import appointed_rank, is_known_staying, is_leaving, summar
     ("감사관 근무를 명함 지방공무원임용령 제7조의3에 의하여 전문관(사안조사)을 명함", "전문관(사안조사)"),
     ("전문관(교육공무직원단체)을 면함", "전문관(교육공무직원단체) 해제"),
     ("지방공무원임용령 제21조의4제2항에 의하여 근무기간을 연장함 (2026.07.01.~2027.06.30.)",
-     "근무기간 연장 (2026.07.01.~2027.06.30.)"),
+     "근무기간 연장"),
     ("원에 의하여 그 직을 면함", ""),
 ])
 def test_summarize_spec_table(sentence, expected):
@@ -32,6 +32,15 @@ def test_summarize_spec_table(sentence, expected):
     ("지방별정직공무원 인사규정 제12조에 의하여 면직함", "면직함"),
 ])
 def test_summarize_other(sentence, expected):
+    assert summarize(sentence) == expected
+
+
+@pytest.mark.parametrize("sentence,expected", [
+    ("교육부 파견근무를 명함 (2025. 1. 1. ~ 2025. 12. 31.)", "교육부 파견"),
+    ("교육부 파견근무를 명함 (2025.01.01.~)", "교육부 파견"),
+    ("전문관(사안조사)을 명함", "전문관(사안조사)"),
+])
+def test_summarize_drops_period_only(sentence, expected):
     assert summarize(sentence) == expected
 
 

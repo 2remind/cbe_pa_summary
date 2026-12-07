@@ -11,6 +11,9 @@ _REQUEST = re.compile(r"^원에 의하여\s*")
 _RETIRE = re.compile(r"\d+년\s*\d+월\s*\d+일자로\s*(?:명예|정년)퇴직")
 _WORK = re.compile(r"\s근무를 명함")
 _CLAUSE_END = re.compile(r"(?:임함|의하여|명함)\s+")
+# 비고에서 지우는 기간 괄호: '(2025.01.01.~2025.12.31.)', '(2025. 1. 1. ~)'
+_DAY = r"\d{4}\.\s*\d{1,2}\.\s*\d{1,2}\.?"
+_PERIOD = re.compile(rf"\s*\(\s*{_DAY}\s*~\s*(?:{_DAY})?\s*\)")
 
 _LEAVING_KINDS = ("휴직", "파견", "퇴직", "면직", "전출")
 _LEAVING_WORDS = ("휴직", "파견", "퇴직", "면직", "직을 면함", "전출을 명함")
@@ -51,7 +54,12 @@ def appointed_rank(sentence: str) -> str | None:
 
 
 def summarize(sentence: str) -> str:
-    """비고에 쓸 요약. 설계 8.4절 표의 패턴을 위에서부터 적용하고, 맞는 것이 없으면 근거만 지운 문장."""
+    """비고에 쓸 요약. 기간 괄호는 뺀다."""
+    return _PERIOD.sub("", _apply_rules(sentence)).strip()
+
+
+def _apply_rules(sentence: str) -> str:
+    """설계 8.4절 표의 패턴을 위에서부터 적용하고, 맞는 것이 없으면 근거만 지운 문장."""
     m = re.search(r"(제[\d조의항호제]+)에 의하여 휴직을 명함(.*)$", sentence)
     if m:
         return f"휴직 {m.group(1)}{m.group(2)}".strip()
