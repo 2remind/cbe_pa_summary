@@ -14,6 +14,36 @@ def temp_appdata(tmp_path, monkeypatch):
     monkeypatch.setenv("APPDATA", str(tmp_path / "appdata"))
 
 
+APP_DEFAULT = {"청주": ["청주교육지원청"], "충주": []}
+
+
+@pytest.fixture(scope="session")
+def app(tmp_path_factory):
+    """시험 전체가 함께 쓰는 프로그램 창(Tk 루트).
+
+    Tk 루트를 여러 번 만들면 가끔 init.tcl·tk.tcl을 못 읽으므로 하나만 만든다.
+    만들 때의 %APPDATA%는 시험용 폴더이며, 지역 '충주'와 저장 방식 'ask'를 저장해 둔 상태다.
+    창은 화면 밖에 투명하게 띄운다(편집 창은 이 창에 딸려 뜨고, 끌기 시험에 실제 크기가 필요하다).
+    """
+    from cbe_pa.orgstore import OrgStore
+    from cbe_pa.paths import orgs_file, settings_file
+    from cbe_pa.settings import Settings, save_settings
+    from cbe_pa.ui import App
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("APPDATA", str(tmp_path_factory.mktemp("app_appdata")))
+        save_settings(settings_file(), Settings("충주", "ask"))
+        window = App(OrgStore(orgs_file(), APP_DEFAULT))
+    window.attributes("-alpha", 0.0)
+    window.geometry("+-3000+-3000")
+    window.update()
+    yield window
+    try:
+        window.destroy()
+    except Exception:
+        pass
+
+
 @pytest.fixture(scope="session")
 def sample_hwp() -> Path:
     return FIXTURES / "sample.hwp"

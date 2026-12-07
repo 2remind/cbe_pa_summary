@@ -1,10 +1,12 @@
+from pathlib import Path
+from types import SimpleNamespace
+
 from cbe_pa import __version__
 from cbe_pa.agencies import table_from_orgs
 from cbe_pa.classify import Summary
 from cbe_pa.errors import AppError
-from cbe_pa.orgstore import OrgStore
-from cbe_pa.paths import orgs_file, settings_file
-from cbe_pa.settings import Settings, load_settings, save_settings
+from cbe_pa.paths import settings_file
+from cbe_pa.settings import Settings, load_settings
 from cbe_pa.ui import App, finish_message
 
 
@@ -21,17 +23,15 @@ def test_finish_message_with_checks(tmp_path):
         "기관현황에 없는 기관: 원평중, 가초\n[기관현황 편집]에서 추가한 뒤 다시 정리해 주세요.")
 
 
-# Tk를 여러 번 만들면 가끔 init.tcl을 못 읽으므로 App 하나로 함께 확인한다.
-def test_app_builds_remembers_and_closes(sample_hwp, monkeypatch):
+# Tk 루트는 시험 전체에서 하나(conftest의 app)이므로 App의 동작을 이 시험 하나로 함께 확인한다.
+def test_app_builds_remembers_and_closes(app, sample_hwp, monkeypatch):
     default = {"청주": ["청주교육지원청"], "충주": []}
-    store = OrgStore(orgs_file(), default)
+    store = app.store
     p = settings_file()
-    save_settings(p, Settings("충주", "ask"))
     errors = []
     monkeypatch.setattr("cbe_pa.ui.messagebox.showerror", lambda title, message, **k: errors.append(title))
 
-    app = App(store)
-    app.update()
+    # 만들 때 저장된 설정('충주', 'ask')을 읽었다
     assert app.title() == f"충북교육청 지방공무원 인사발령 도우미 v{__version__}"
     assert app.orgs == default
     assert (app.var_region.get(), app.var_save_mode.get()) == ("충주", "ask")
@@ -48,11 +48,11 @@ def test_app_builds_remembers_and_closes(sample_hwp, monkeypatch):
     assert errors == []
 
     # 저장 파일이 망가졌으면 알리고 기본 직제를 쓰며, 파일은 그대로 둔다
-    orgs_file().write_text("{", encoding="utf-8")
+    store.path.write_text("{", encoding="utf-8")
     app.reload_regions()
     assert errors == ["기관현황 파일 오류"]
     assert app.orgs == default and app.var_region.get() == "청주"
-    assert orgs_file().read_text(encoding="utf-8") == "{"
+    assert store.path.read_text(encoding="utf-8") == "{"
 
     # 정리에는 [정리 시작]을 누른 때의 직제를 넘긴다
     seen = []
@@ -72,6 +72,91 @@ def test_app_builds_remembers_and_closes(sample_hwp, monkeypatch):
     assert seen == [("청주", table_from_orgs(default))]
     assert errors[-1] == "멈춤"
 
+    # [기관현황 편집]은 지금 직제와 기본 직제로 편집 창을 연다. 정리 중에는 열지 않는다
+    opened = []
+    monkeypatch.setattr("cbe_pa.ui.OrgEditorWindow", lambda *a: opened.append(a))
+    assert app.btn_edit.cget("text") == "기관현황 편집"
+    app._busy = True
+    app.open_editor()
+    assert opened == []
+    app._busy = False
+    app.btn_edit.invoke()
+    assert len(opened) == 1
+    parent, orgs, default, on_save = opened[0]
+    assert (parent, orgs, default, on_save) == (app, app.orgs, store.default, app.save_orgs)
+
+    # 저장: 망가진 파일도 날짜 붙은 백업을 남기고, 옮긴 곳을 알리고, 지역 목록을 바로 바꾼다
+    infos = []
+    monkeypatch.setattr("cbe_pa.ui.messagebox.showinfo", lambda title, message, **k: infos.append(message))
+    assert app.save_orgs({"옥천": ["옥천교육지원청"]}) is True
+    folder = store.path.parent
+    assert [f.read_text(encoding="utf-8") for f in folder.glob("기관현황.backup-*.json")] == ["{"]
+    assert len(list(folder.glob("기관현황.broken-*.json"))) == 1 and "broken" in infos[0]
+    assert app.orgs == {"옥천": ["옥천교육지원청"]} and app.var_region.get() == "옥천"
+    assert app.menu_region.cget("values") == ["옥천"]
+
     p.unlink()
+    monkeypatch.setattr(app, "destroy", lambda: None)   # 다른 시험도 이 창을 쓴다
     app.on_close()                      # 닫을 때도 저장한다
-    assert load_settings(p) == Settings("청주", "same")
+    assert load_settings(p) == Settings("옥천", "same")
+
+
+class FakeStore:
+    def __init__(self, fail=None, moved=None):
+        self.log, self.fail, self.moved = [], fail, moved
+
+    def backup(self):
+        self.log.append("backup")
+        if self.fail == "backup":
+            raise AppError("저장 실패", "백업 못 함")
+
+    def save(self, orgs):
+        self.log.append(("save", orgs))
+        if self.fail == "save":
+            raise AppError("저장 실패", "저장 못 함")
+        return self.moved
+
+
+def _fake_app(store):
+    return SimpleNamespace(store=store, _editor=None, reload_regions=lambda: None)
+
+
+def _boxes(monkeypatch):
+    shown = []
+    monkeypatch.setattr("cbe_pa.ui.messagebox.showerror", lambda t, m, **k: shown.append(("error", t, m)))
+    monkeypatch.setattr("cbe_pa.ui.messagebox.showinfo", lambda t, m, **k: shown.append(("info", t, m)))
+    return shown
+
+
+def test_save_orgs_backs_up_before_saving(monkeypatch):
+    shown = _boxes(monkeypatch)
+    store = FakeStore()
+    app = _fake_app(store)
+    reloaded = []
+    app.reload_regions = lambda: reloaded.append(1)
+    assert App.save_orgs(app, {"가": ["a"]}) is True
+    assert store.log == ["backup", ("save", {"가": ["a"]})]
+    assert reloaded == [1] and shown == []
+
+
+def test_save_orgs_backup_failure_does_not_save(monkeypatch):
+    shown = _boxes(monkeypatch)
+    store = FakeStore(fail="backup")
+    app = _fake_app(store)
+    assert App.save_orgs(app, {"가": ["a"]}) is False
+    assert store.log == ["backup"]
+    assert shown == [("error", "저장 실패", "백업 못 함")]
+
+
+def test_save_orgs_save_failure(monkeypatch):
+    shown = _boxes(monkeypatch)
+    store = FakeStore(fail="save")
+    assert App.save_orgs(_fake_app(store), {"가": ["a"]}) is False
+    assert shown == [("error", "저장 실패", "저장 못 함")]
+
+
+def test_save_orgs_tells_where_broken_file_went(monkeypatch):
+    shown = _boxes(monkeypatch)
+    moved = Path("C:/x/기관현황.broken-20261208-101010.json")
+    assert App.save_orgs(_fake_app(FakeStore(moved=moved)), {"가": ["a"]}) is True
+    assert shown[0][0] == "info" and str(moved) in shown[0][2]

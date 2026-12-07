@@ -17,6 +17,7 @@ from . import __version__
 from .agencies import table_from_orgs
 from .classify import Summary
 from .errors import AppError
+from .org_editor import OrgEditorWindow
 from .orgdata import OrgData, read_xlsx
 from .orgstore import OrgStore
 from .paths import bundled_orgs, orgs_file, settings_file
@@ -88,6 +89,7 @@ class App(*_Base):
         self._loading = True
         self._events: queue.Queue = queue.Queue()
         self._busy = False
+        self._editor: OrgEditorWindow | None = None
 
         saved = load_settings(settings_file())
         self.var_region = tk.StringVar(value=saved.region)
@@ -145,6 +147,10 @@ class App(*_Base):
                                              fg_color=C_SOFT, button_color=C_ACCENT, button_hover_color=C_ACCENT_HOVER,
                                              text_color=C_TEXT)
         self.menu_region.pack(side="left", fill="x", expand=True)
+        self.btn_edit = ctk.CTkButton(side, text="기관현황 편집", height=34, corner_radius=10,
+                                      font=ctk.CTkFont(FONT, 13, "bold"), fg_color=C_SOFT,
+                                      hover_color=C_SOFT_HOVER, text_color=C_TEXT, command=self.open_editor)
+        self.btn_edit.pack(fill="x", padx=18, pady=(10, 18))
 
         # 옵션
         opt = ctk.CTkFrame(self, fg_color=C_CARD, corner_radius=14, border_width=1, border_color=C_BORDER)
@@ -221,6 +227,27 @@ class App(*_Base):
         self.regions = list(self.orgs)
         self.menu_region.configure(values=self.regions or [""])
         self._select_region()
+
+    def open_editor(self) -> None:
+        """정리 중이 아니면 편집 창을 연다. 창은 모달이라 하나만 뜬다."""
+        if self._busy:
+            return
+        self._editor = OrgEditorWindow(self, self.orgs, self.store.default, self.save_orgs)
+
+    def save_orgs(self, orgs: OrgData) -> bool:
+        """편집 창의 [저장]. 바꾸기 전 백업을 남기고 저장한다. 실패하면 알리고 False(창 유지)."""
+        parent = self._editor if self._editor is not None and self._editor.winfo_exists() else self
+        try:
+            self.store.backup()   # 백업을 못 남기면 저장하지 않는다
+            moved = self.store.save(orgs)
+        except AppError as e:
+            messagebox.showerror(e.title, str(e), parent=parent)
+            return False
+        if moved:
+            messagebox.showinfo("기관현황 저장",
+                                f"읽지 못한 기관현황 파일은 다음 이름으로 옮겨 두었습니다.\n{moved}", parent=parent)
+        self.reload_regions()
+        return True
 
     def set_status(self, text: str) -> None:
         self.lbl_status.configure(text=text)
