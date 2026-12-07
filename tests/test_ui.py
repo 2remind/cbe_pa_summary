@@ -1,10 +1,13 @@
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from cbe_pa import __version__
 from cbe_pa.agencies import table_from_orgs
 from cbe_pa.classify import Summary
 from cbe_pa.errors import AppError
+from cbe_pa.orgstore import OrgStore, UpdateInfo
 from cbe_pa.paths import settings_file
 from cbe_pa.settings import Settings, load_settings
 from cbe_pa.ui import App, finish_message
@@ -160,3 +163,86 @@ def test_save_orgs_tells_where_broken_file_went(monkeypatch):
     moved = Path("C:/x/기관현황.broken-20261208-101010.json")
     assert App.save_orgs(_fake_app(FakeStore(moved=moved)), {"가": ["a"]}) is True
     assert shown[0][0] == "info" and str(moved) in shown[0][2]
+
+
+# ---------- 업데이트 선택 창 ----------
+OLD = {"청주": ["청주교육지원청"]}
+NEW = {"청주": ["청주교육지원청", "새초"]}
+
+
+def _update_app(tmp_path, monkeypatch, answer, default=NEW, mine=None):
+    """OLD를 기준으로 저장해 둔 사용자. 선택 창은 answer를 돌려주는 것으로 바꾼다."""
+    store = OrgStore(tmp_path / "기관현황.json", default)
+    store.save(mine or {"청주": ["청주교육지원청", "내가 넣은 초"]}, OLD)
+    asked, reloaded = [], []
+    app = SimpleNamespace(store=store, reload_regions=lambda: reloaded.append(1))
+
+    def fake_ask(parent, info):
+        asked.append((parent, info))
+        return answer
+
+    monkeypatch.setattr("cbe_pa.ui.ask_update", fake_ask)
+    return app, asked, reloaded
+
+
+def test_check_update_add(tmp_path, monkeypatch):
+    shown = _boxes(monkeypatch)
+    app, asked, reloaded = _update_app(tmp_path, monkeypatch, "add")
+    App.check_update(app)
+    assert asked == [(app, UpdateInfo(["청주 · 새초"], [], False))]
+    assert app.store.load() == {"청주": ["청주교육지원청", "새초", "내가 넣은 초"]}
+    assert app.store.baseline() == NEW and reloaded == [1]
+    assert shown == [("info", "직제 업데이트", "새 기관 1곳을 추가했습니다.")]
+
+
+@pytest.mark.parametrize("answer, orgs", [("keep", ["청주교육지원청", "내가 넣은 초"]),
+                                          ("replace", ["청주교육지원청", "새초"])])
+def test_check_update_keep_and_replace_say_nothing(tmp_path, monkeypatch, answer, orgs):
+    shown = _boxes(monkeypatch)
+    app, _, reloaded = _update_app(tmp_path, monkeypatch, answer)
+    App.check_update(app)
+    assert app.store.load() == {"청주": orgs} and app.store.baseline() == NEW
+    assert reloaded == [1] and shown == []
+
+
+def test_check_update_add_without_new_names_says_nothing(tmp_path, monkeypatch):
+    shown = _boxes(monkeypatch)
+    app, _, reloaded = _update_app(tmp_path, monkeypatch, "add", default={"청주": []})
+    App.check_update(app)
+    assert app.store.baseline() == {"청주": []} and reloaded == [1] and shown == []
+
+
+def test_check_update_later_changes_nothing(tmp_path, monkeypatch):
+    shown = _boxes(monkeypatch)
+    app, asked, reloaded = _update_app(tmp_path, monkeypatch, "later")
+    before = app.store.path.read_bytes()
+    App.check_update(app)
+    assert len(asked) == 1 and app.store.path.read_bytes() == before
+    assert reloaded == [] and shown == []
+
+
+def test_check_update_does_not_ask_without_change(tmp_path, monkeypatch):
+    app, asked, reloaded = _update_app(tmp_path, monkeypatch, "add", default=OLD)
+    App.check_update(app)
+    assert asked == [] and reloaded == []
+
+
+def test_check_update_save_failure_shows_error(tmp_path, monkeypatch):
+    shown = _boxes(monkeypatch)
+    app, _, reloaded = _update_app(tmp_path, monkeypatch, "add")
+
+    def fail(*args):
+        raise AppError("저장 실패", "저장 못 함")
+
+    monkeypatch.setattr(app.store, "save", fail)
+    App.check_update(app)
+    assert shown == [("error", "저장 실패", "저장 못 함")] and reloaded == []
+
+
+def test_app_schedules_update_check_and_cancels_it_on_destroy(app, monkeypatch):
+    cancelled = []
+    assert app._update_id.startswith("after#")
+    monkeypatch.setattr(app, "after_cancel", cancelled.append)
+    monkeypatch.setattr("cbe_pa.ui.ctk.CTk.destroy", lambda self: None)   # 다른 시험도 이 창을 쓴다
+    App.destroy(app)
+    assert app._update_id in cancelled

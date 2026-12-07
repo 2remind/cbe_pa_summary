@@ -18,8 +18,9 @@ from .agencies import table_from_orgs
 from .classify import Summary
 from .errors import AppError
 from .org_editor import OrgEditorWindow
+from .org_update_dialog import TITLE as UPDATE_TITLE, ask_update
 from .orgdata import OrgData, read_xlsx
-from .orgstore import OrgStore
+from .orgstore import OrgStore, apply_update, pending_update
 from .paths import bundled_orgs, orgs_file, settings_file
 from .pipeline import output_path, prepare, save
 from .settings import Settings, load_settings, save_settings
@@ -48,6 +49,7 @@ STATUS_STEPS = {
     "classify": "인사발령을 분류·정렬하고 있습니다...",
 }
 POLL_MS = 100
+UPDATE_CHECK_MS = 200   # 창이 뜬 뒤에 직제 업데이트를 묻는다
 
 
 def finish_message(summary: Summary, out_path: Path) -> str:
@@ -106,6 +108,7 @@ class App(*_Base):
 
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self._poll_id = self.after(POLL_MS, self._poll)
+        self._update_id = self.after(UPDATE_CHECK_MS, self.check_update)
 
     # ---------- 화면 만들기 ----------
     def build_ui(self) -> None:
@@ -249,6 +252,23 @@ class App(*_Base):
         self.reload_regions()
         return True
 
+    def check_update(self) -> None:
+        """저장한 직제의 바탕이 된 기본 직제가 바뀌었으면 어떻게 반영할지 묻는다."""
+        info = pending_update(self.store)
+        if info is None:
+            return
+        choice = ask_update(self, info)
+        if choice == "later":   # 창이 닫히며 프로그램이 끝난 때도 여기다
+            return
+        try:
+            apply_update(self.store, choice)
+        except AppError as e:
+            messagebox.showerror(e.title, str(e), parent=self)
+            return
+        self.reload_regions()
+        if choice == "add" and info.added:
+            messagebox.showinfo(UPDATE_TITLE, f"새 기관 {len(info.added)}곳을 추가했습니다.", parent=self)
+
     def set_status(self, text: str) -> None:
         self.lbl_status.configure(text=text)
 
@@ -262,10 +282,11 @@ class App(*_Base):
         self.destroy()
 
     def destroy(self) -> None:
-        try:
-            self.after_cancel(self._poll_id)
-        except Exception:
-            pass
+        for job in (self._poll_id, self._update_id):
+            try:
+                self.after_cancel(job)
+            except Exception:
+                pass
         super().destroy()
 
     # ---------- 백그라운드 작업 결과 받기 ----------
