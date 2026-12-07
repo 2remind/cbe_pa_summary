@@ -23,7 +23,7 @@
 
 ### External
 - pywin32, 한컴오피스 한글 (`make_hwpx.py`)
-- Pillow, Windows SDK의 MakeAppx·SignTool (`make_msix.py`)
+- Pillow, PyInstaller, Windows SDK의 MakeAppx·SignTool (`make_msix.py`)
 
 ## Manual Notes
 

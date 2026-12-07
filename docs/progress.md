@@ -1,9 +1,9 @@
-# 다음 작업: 기관현황 편집 창과 결과·옵션 정리 (계획 완료, 구현 전)
+# 기관현황 편집 창과 결과·옵션 정리 (구현 완료, main 병합 전)
 
-- 마지막 갱신: 2026-12-07
-- [설계](superpowers/specs/2026-12-07-agency-editor-design.md) · [구현 계획](superpowers/plans/2026-12-07-agency-editor.md) (9단계)
-- 상태: 계획까지 작성. **계획의 기능은 아직 구현하지 않음.** 구현은 사용자가 요청하면 하위 에이전트 방식으로 시작.
-- 이번 세션에서 바꾼 코드는 아래 'GitHub 전용 내용 삭제'뿐. 시험 119개 통과.
+- 마지막 갱신: 2026-12-08
+- 작업 브랜치: `agency-editor` (main에 병합하지 않음)
+- [설계](superpowers/specs/2026-12-07-agency-editor-design.md) · [구현 계획](superpowers/plans/2026-12-07-agency-editor.md) 9단계 구현, 단계별 검토와 전체 검토를 마침. 시험 242개 통과.
+- 버전은 올리지 않았고 릴리즈하지 않음.
 
 ## 다른 컴퓨터에서 이어 가기
 
@@ -11,41 +11,33 @@
 cd C:\Dev
 git pull
 cd C:\Dev\cbe_pa_summary
+git fetch
+git switch agency-editor
 git pull
 pip install -r requirements.txt -r requirements-dev.txt
 python -m pytest
 ```
 
-먼저 읽을 것: `C:\Dev\CLAUDE.md`, 위의 설계와 구현 계획.
+## 점검 상태
+- 빌드한 exe로 확인: 결과 엑셀이 A1부터이고 제목 행 1~2 반복, 비고에 기간 없음, Excel PDF 내보내기의 쪽 배치 정상. `exe`에 담긴 xlsx는 `기관현황.xlsx` 하나.
+- exe 점검은 중간에 사용자가 중지함. **exe로 아직 확인하지 않은 것**:
+  1. 편집 → 저장 → 재실행 시 직제 유지
+  2. 망가진 `기관현황.json`으로 시작할 때 오류창이 보이는지
+  3. 기본 직제 업데이트 선택 창과 백업 파일
+- (1~3은 자동 시험은 통과. 편집 창·선택 창 화면은 소스 실행으로 확인함)
+- 실제 마우스로 여러 줄 끌어 옮기기: 하지 않음 (사용자 확인 필요)
 
-## 이번 세션에서 한 일
-- file_renamer의 직제 편집 구조를 검토하고, 같은 방식으로 바꾸기로 결정.
-- 사용자가 정한 것:
-  - 직제는 지역마다 한 줄: `○○교육지원청 → 부서 → 기관`
-  - 비고의 기간은 파견·휴직·근무기간 연장 모두 삭제
-  - 결과 엑셀은 A1부터 작성
-  - '현재 상태 기억하기' 삭제, 마지막 선택을 항상 유지
-  - 기본 직제는 exe 안에 넣고 사용자 직제는 `%APPDATA%\cbe_pa_summary`에 저장 (프로젝트 `AGENTS.md`의 설명은 계획 9단계에서 맞춤)
-  - '문서' 폴더에서 가져오는 코드는 넣지 않음
+## 설계에 없어 정한 것 (바꾸고 싶으면 말할 것)
+- 편집 창을 취소·Esc·X로 닫으면 저장하지 않은 변경을 묻지 않고 버림.
+- '새 기관만 추가'는 지우지 않으므로, 다른 지역으로 옮겨 간 학교는 옛 지역에도 남아 그쪽으로 판정됨.
+- 편집 창에서 저장할 때마다 백업 파일이 하나씩 쌓이며 자동으로 지우지 않음.
+- 3열 파일은 C열 제목이 `부서`가 아니어도 C열에 값이 있으면 부서로 읽음.
+- `build.bat`은 `????.xlsx`만 담고, `tools/make_msix.py`는 담긴 xlsx가 `기관현황.xlsx` 하나가 아니면 중단.
 
 ## 앞으로 할 일
-1. 구현 계획 1~9단계.
-2. 출시할 때(이번 범위 밖): 버전 올림, `images/screenshot.png`와 `images/store/` 다시 찍기(4번은 업데이트 선택 창으로), `python tools/make_msix.py --test`로 설치 점검(저장 위치가 바뀜).
-
-## GitHub 전용 내용 삭제 (2026-12-07 완료)
-- 새 버전 확인(`updater.py`, `version.json`, 시험), README의 GitHub 설치 안내를 삭제. 배포는 스토어로만.
-- README에 스토어 링크를 넣음. Store ID는 `msix/identity.json`의 `store_id`.
-- 스토어에 3.0.0이 게시되어 있음을 확인. 그래도 '문서' 폴더에서 가져오는 코드는 넣지 않기로 결정(2026-12-07).
-- 아래 '이전 기록'의 GitHub 릴리즈 절차는 더 이상 쓰지 않음.
-- 이 PC의 `dist`에 있던 3.0.0 배포 폴더와 zip을 삭제.
-
-## 작업 지침 변경 (`C:\Dev\CLAUDE.md`, 푸시함)
-- '인사발령 도우미를 릴리즈할 때' 절 삭제. 스크린샷 규칙은 프로젝트 `AGENTS.md`로 옮김.
-- 'Microsoft 스토어로 릴리즈할 때'에 추가: `store_id`가 없으면 사용자에게 Store ID를 요청해 기록하고, README 링크는 그 값으로 만들어 게시를 확인.
-
-## 참고
-- 제품 이름으로 `winget`(msstore) 검색을 해 봤으나 나오지 않음. Store ID는 파트너센터에서 받는 것이 확실함.
-- 그 검색 때 사용자 확인 없이 `--accept-source-agreements`를 붙여, 작업한 PC에 Microsoft Store 원본 약관 동의가 남았을 수 있음.
+1. 위의 남은 점검.
+2. 출시할 때: 버전 올림, `docs/change.md`와 스토어 '새로운 기능' 작성, `images/screenshot.png`와 `images/store/` 4장 다시 찍기, `python tools/make_msix.py --test`로 설치 점검(저장 위치가 AppData로 바뀜, 삭제 시 함께 지워지는지 확인).
+3. **main 병합 시점**: 스토어의 개인정보 처리방침 주소가 main을 가리키므로, 새 버전 게시 전에 병합해 푸시하면 게시 중인 3.0.0과 설명이 어긋남.
 
 ---
 
