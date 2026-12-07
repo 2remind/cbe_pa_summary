@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- 새 의존성을 추가하지 않는다. 버전(`__version__`, `version.json`)을 올리지 않고 릴리즈하지 않는다.
+- 새 의존성을 추가하지 않는다. 버전(`__version__`)을 올리지 않고 릴리즈하지 않는다.
 - 사용자에게 보일 오류는 `errors.AppError(title, message)`. 화면 글꼴은 `맑은 고딕`.
 - 부서 판별 끝말: `과`, `센터`, `담당관`, `팀`, `국`.
 - 저장 폴더: `%APPDATA%\cbe_pa_summary`. 파일: `기관현황.json`, `config.json`.
@@ -345,11 +345,10 @@ def test_source_not_mutated():
 
 **Files:** Modify `README.md`, `docs/privacy.md`, `docs/store_listing.md`, `docs/progress.md`, `AGENTS.md`, `cbe_pa/AGENTS.md`, `C:\Dev\CLAUDE.md`
 
-- [ ] **Step 1:** README: 설치(exe만), 사용법의 [기관현황 편집]·항상 기억, '기관현황.xlsx 작성 방법'을 편집 창·엑셀 불러오기 안내로 교체, 폴더 구성 예시 삭제, `3.0.0에서 고쳐 쓰던 기관현황.xlsx는 [기관현황 편집] → [엑셀에서 불러오기]로 가져오세요.`
+- [ ] **Step 1:** README: 사용법의 [기관현황 편집]·항상 기억, '기관현황.xlsx 작성 방법'을 편집 창·엑셀 불러오기 안내로 교체, '기관현황.xlsx가 있는 곳' 절 삭제.
 - [ ] **Step 2:** `privacy.md` 3절 표를 `%APPDATA%` 두 파일과 백업으로, 삭제 시 설명(스토어 앱은 함께 지워짐)으로 교체하고 시행일 갱신. `store_listing.md`의 설명·기관현황 파일 절·인증 메모를 갱신하고 4번 스크린샷은 `다시 찍어야 함`으로 표시.
-- [ ] **Step 3:** `C:\Dev\CLAUDE.md`의 인사발령 도우미 절 두 줄을 바꾼 뒤 그 저장소에서 커밋·푸시(사용자 승인됨):
-  - `- GitHub 릴리즈에는 exe를 zip으로 압축해 올린다.`
-  - `` - `기관현황.xlsx`를 고치면 exe를 다시 빌드하고 스토어 MSIX를 새로 만든다. GitHub zip은 GitHub 릴리즈를 요청받았을 때 새로 만든다. ``
+- [ ] **Step 3:** `C:\Dev\CLAUDE.md`의 인사발령 도우미 절 관련 문구를 바꾼 뒤 그 저장소에서 커밋·푸시(사용자 승인됨):
+  - `` - `기관현황.xlsx`를 고치면 exe를 다시 빌드하고 스토어 MSIX를 새로 만든다. ``
   - `AGENTS.md`의 같은 내용(파일 표, Manual Notes)도 맞춘다.
 - [ ] **Step 4:** 최종 점검: `python -m pytest -q`, `.\build.bat`, 빌드한 exe로 `tests\fixtures\sample.hwp` 정리 → 결과 엑셀이 A1부터이고 비고에 기간이 없음을 확인. 편집 → 저장 → 재실행 시 유지.
 - [ ] **Step 5:** `docs/progress.md` 갱신, 커밋·푸시.

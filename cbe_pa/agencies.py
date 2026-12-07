@@ -102,7 +102,7 @@ def _cell(row: tuple, i: int) -> str:
 def load_agency_table(path: Path) -> AgencyTable:
     path = Path(path)
     if not path.exists():
-        raise AppError("파일 없음", f"{_FILE} 파일이 존재하지 않습니다.\n프로그램(exe)과 같은 폴더에 넣어주세요.")
+        raise AppError("파일 없음", f"{_FILE} 파일이 존재하지 않습니다.\n프로그램을 다시 실행해 주세요.")
     try:
         wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
         try:

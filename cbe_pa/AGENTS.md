@@ -23,7 +23,6 @@
 | `ui.py` | 화면 |
 | `settings.py` | `config.json` 읽기·쓰기 |
 | `paths.py` | exe(또는 저장소 최상위) 옆 파일 경로 |
-| `updater.py` | 새 버전 확인 |
 | `errors.py` | 안내창으로 보여 줄 `AppError` |
 
 ## For AI Agents
@@ -31,7 +30,6 @@
 ### Working In This Directory
 - 판단하지 못한 발령은 빼지 말고 '확인 필요'(노란색)로 남깁니다.
 - `config.json`의 키(`remember`, `region`, `save_mode`)는 기존 사용자와 호환돼야 합니다.
-- 새 버전 확인은 인터넷이 안 되거나 응답이 이상하면 조용히 넘어가야 합니다.
 
 ### Testing Requirements
 - 모듈마다 `tests/test_<모듈>.py`가 대응합니다.

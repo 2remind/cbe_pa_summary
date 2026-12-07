@@ -8,7 +8,6 @@ import sys
 import threading
 import tkinter as tk
 import traceback
-import webbrowser
 from pathlib import Path
 from tkinter import filedialog, messagebox
 
@@ -22,7 +21,6 @@ from .agency_sync import sync_agency_file
 from .paths import agency_file, is_packaged, settings_file
 from .pipeline import output_path, prepare, save
 from .settings import Settings, load_settings, save_settings
-from .updater import check_update
 
 try:
     from tkinterdnd2 import DND_FILES, TkinterDnD
@@ -62,13 +60,6 @@ def finish_message(summary: Summary, out_path: Path) -> str:
         parts.append(f"기관현황에 없는 기관: {', '.join(summary.missing_agencies)}\n"
                      "기관현황.xlsx에 추가한 뒤 다시 정리해 주세요.")
     return "\n\n".join(parts)
-
-
-def update_message(current: str, latest: str, notes: str) -> str:
-    msg = f"새 버전이 나왔습니다.\n\n현재 버전: {current}\n최신 버전: {latest}\n"
-    if notes:
-        msg += f"\n[변경 내용]\n{notes}\n"
-    return msg + "\n지금 다운로드 페이지를 여시겠습니까?\n(예를 누르면 프로그램이 종료됩니다.)"
 
 
 _Base = (ctk.CTk, TkinterDnD.DnDWrapper) if TkinterDnD is not None else (ctk.CTk,)
@@ -112,7 +103,6 @@ class App(*_Base):
 
         self.protocol("WM_DELETE_WINDOW", self.on_close)
         self._poll_id = self.after(POLL_MS, self._poll)
-        self._update_id = self.after(600, self._start_update_check)
 
     # ---------- 화면 만들기 ----------
     def build_ui(self) -> None:
@@ -228,7 +218,7 @@ class App(*_Base):
     def open_agency_file(self) -> None:
         path = agency_file()
         if not path.exists():
-            messagebox.showerror("파일 없음", "기관현황.xlsx 파일이 존재하지 않습니다.\n프로그램(exe)과 같은 폴더에 넣어주세요.", parent=self)
+            messagebox.showerror("파일 없음", "기관현황.xlsx 파일이 존재하지 않습니다.\n프로그램을 다시 실행해 주세요.", parent=self)
             return
         try:
             os.startfile(path)
@@ -267,11 +257,10 @@ class App(*_Base):
         self.destroy()
 
     def destroy(self) -> None:
-        for attr in ("_poll_id", "_update_id"):
-            try:
-                self.after_cancel(getattr(self, attr))
-            except Exception:
-                pass
+        try:
+            self.after_cancel(self._poll_id)
+        except Exception:
+            pass
         super().destroy()
 
     # ---------- 백그라운드 작업 결과 받기 ----------
@@ -287,23 +276,6 @@ class App(*_Base):
     def _post(self, handler, *args) -> None:
         """다른 스레드에서 화면 스레드로 일을 넘긴다."""
         self._events.put((handler, args))
-
-    # ---------- 새 버전 확인 ----------
-    def _start_update_check(self) -> None:
-        if is_packaged():   # 스토어 앱은 스토어가 업데이트를 알린다
-            return
-
-        def work():
-            info = check_update(__version__)
-            if info is not None:
-                self._post(self._show_update, info)
-        threading.Thread(target=work, daemon=True).start()
-
-    def _show_update(self, info) -> None:
-        if messagebox.askyesno("업데이트 안내", update_message(__version__, info.version, info.notes), parent=self):
-            if info.download_url:
-                webbrowser.open(info.download_url)
-            self.on_close()
 
     # ---------- 정리 실행 ----------
     def start(self) -> None:
@@ -385,7 +357,7 @@ def main() -> None:
         root.withdraw()
         if e.title == "파일 없음":
             messagebox.showerror("파일 없음", "기관현황.xlsx 파일이 없어 프로그램을 종료합니다.\n\n"
-                                            "프로그램(exe)과 같은 폴더에 기관현황.xlsx를 넣고 다시 실행해주세요.")
+                                            "프로그램을 다시 설치해 주세요.")
         else:
             messagebox.showerror(e.title, f"{e}\n\n프로그램을 종료합니다.")
         sys.exit()
