@@ -2,7 +2,21 @@
 
 - 마지막 갱신: 2026-12-07
 - [설계](superpowers/specs/2026-12-07-agency-editor-design.md) · [구현 계획](superpowers/plans/2026-12-07-agency-editor.md) (9단계)
-- 상태: 계획까지 작성. **코드는 바꾸지 않았음.** 구현은 사용자가 요청하면 하위 에이전트 방식으로 시작.
+- 상태: 계획까지 작성. **계획의 기능은 아직 구현하지 않음.** 구현은 사용자가 요청하면 하위 에이전트 방식으로 시작.
+- 이번 세션에서 바꾼 코드는 아래 'GitHub 전용 내용 삭제'뿐. 시험 119개 통과.
+
+## 다른 컴퓨터에서 이어 가기
+
+```powershell
+cd C:\Dev
+git pull
+cd C:\Dev\cbe_pa_summary
+git pull
+pip install -r requirements.txt -r requirements-dev.txt
+python -m pytest
+```
+
+먼저 읽을 것: `C:\Dev\CLAUDE.md`, 위의 설계와 구현 계획.
 
 ## 이번 세션에서 한 일
 - file_renamer의 직제 편집 구조를 검토하고, 같은 방식으로 바꾸기로 결정.
@@ -11,7 +25,7 @@
   - 비고의 기간은 파견·휴직·근무기간 연장 모두 삭제
   - 결과 엑셀은 A1부터 작성
   - '현재 상태 기억하기' 삭제, 마지막 선택을 항상 유지
-  - 기본 직제는 exe 안에 넣고 사용자 직제는 `%APPDATA%\cbe_pa_summary`에 저장 (`CLAUDE.md`의 관련 문구 수정도 승인, 계획 9단계에서 반영)
+  - 기본 직제는 exe 안에 넣고 사용자 직제는 `%APPDATA%\cbe_pa_summary`에 저장 (프로젝트 `AGENTS.md`의 설명은 계획 9단계에서 맞춤)
   - '문서' 폴더에서 가져오는 코드는 넣지 않음
 
 ## 앞으로 할 일
@@ -23,6 +37,15 @@
 - README에 스토어 링크를 넣음. Store ID는 `msix/identity.json`의 `store_id`.
 - 스토어에 3.0.0이 게시되어 있음을 확인. 그래도 '문서' 폴더에서 가져오는 코드는 넣지 않기로 결정(2026-12-07).
 - 아래 '이전 기록'의 GitHub 릴리즈 절차는 더 이상 쓰지 않음.
+- 이 PC의 `dist`에 있던 3.0.0 배포 폴더와 zip을 삭제.
+
+## 작업 지침 변경 (`C:\Dev\CLAUDE.md`, 푸시함)
+- '인사발령 도우미를 릴리즈할 때' 절 삭제. 스크린샷 규칙은 프로젝트 `AGENTS.md`로 옮김.
+- 'Microsoft 스토어로 릴리즈할 때'에 추가: `store_id`가 없으면 사용자에게 Store ID를 요청해 기록하고, README 링크는 그 값으로 만들어 게시를 확인.
+
+## 참고
+- 제품 이름으로 `winget`(msstore) 검색을 해 봤으나 나오지 않음. Store ID는 파트너센터에서 받는 것이 확실함.
+- 그 검색 때 사용자 확인 없이 `--accept-source-agreements`를 붙여, 작업한 PC에 Microsoft Store 원본 약관 동의가 남았을 수 있음.
 
 ---
 
