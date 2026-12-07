@@ -9,6 +9,7 @@ from pathlib import Path
 import openpyxl
 
 from .errors import AppError
+from .orgdata import OrgData, is_dept
 
 NOT_FOUND = 9999
 _FILE = "기관현황.xlsx"
@@ -33,6 +34,13 @@ class AgencyTable:
                     cached.setdefault(normalize(name), (region, i))
             object.__setattr__(self, "_lookup", cached)
         return cached
+
+
+def table_from_orgs(orgs: OrgData) -> AgencyTable:
+    """직제 한 줄을 기관과 지원청 부서로 나눈다."""
+    return AgencyTable(list(orgs),
+                       {r: [n for n in names if not is_dept(n)] for r, names in orgs.items()},
+                       {r: [n for n in names if is_dept(n)] for r, names in orgs.items()})
 
 
 def normalize(name: str) -> str:
