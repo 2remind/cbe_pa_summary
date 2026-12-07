@@ -1,4 +1,4 @@
-"""결과 엑셀(전의 시트) 작성(설계 9절). 모양은 v2.2.1 결과와 같게 한다."""
+"""결과 엑셀(전의 시트) 작성(설계 9절). 모양은 v2.2.1 결과와 같되 A1부터 쓴다."""
 
 from __future__ import annotations
 
@@ -13,12 +13,12 @@ from openpyxl.worksheet.page import PageMargins
 from .classify import BlockResult, Line, Summary
 
 SHEET = "전의"
-ROWS_PER_PAGE = 38
-FIRST_ROW = 4
+ROWS_PER_PAGE = 37
+FIRST_ROW = 3
 HEADERS_IN = ("구분", "임용 부서", "직급", "성명", "비고")
 HEADERS_OUT = ("구분", "현임 부서", "직급", "성명", "비고")
-IN_COL, OUT_COL = 2, 8           # B, H
-DATA_COLUMNS = list(range(2, 7)) + list(range(8, 13))
+IN_COL, OUT_COL = 1, 7           # A, G
+DATA_COLUMNS = list(range(1, 6)) + list(range(7, 12))
 NONE_TEXT = "해당 없음"
 
 _THIN = Side(style="thin")
@@ -58,29 +58,29 @@ def write_report(summary: Summary, path: Path) -> None:
     ws = wb.active
     ws.title = SHEET
 
-    ws.merge_cells("B2:L2")
-    ws["B2"] = report_title(summary)
-    ws["B2"].font = Font(bold=True, size=20)
-    ws["B2"].alignment = _CENTER
-    ws.row_dimensions[2].height = 30
+    ws.merge_cells("A1:K1")
+    ws["A1"] = report_title(summary)
+    ws["A1"].font = Font(bold=True, size=20)
+    ws["A1"].alignment = _CENTER
+    ws.row_dimensions[1].height = 30
 
     sizes = [max(len(b.incoming) or 1, len(b.outgoing) or 1) + 3 for b in blocks]
-    fits_one_page = 3 + sum(sizes) <= ROWS_PER_PAGE
-    page_rows = 3
+    fits_one_page = 2 + sum(sizes) <= ROWS_PER_PAGE
+    page_rows = 2
     row = FIRST_ROW
     titles: set[str] = set()
     for idx, (b, size) in enumerate(zip(blocks, sizes)):
         after_group1 = idx > 0 and "1그룹" in blocks[idx - 1].key and "1그룹" not in b.key
         if (after_group1 and not fits_one_page) or page_rows + size > ROWS_PER_PAGE:
-            if row > FIRST_ROW and page_rows > 3:
+            if row > FIRST_ROW and page_rows > 2:
                 ws.row_breaks.append(Break(id=row - 1))
-                page_rows = 3
+                page_rows = 2
         page_rows += size
         while page_rows > ROWS_PER_PAGE:          # 한 쪽보다 큰 칸은 엑셀이 알아서 넘김
-            page_rows -= ROWS_PER_PAGE - 3
+            page_rows -= ROWS_PER_PAGE - 2
 
-        ws.merge_cells(start_row=row, start_column=2, end_row=row, end_column=6)
-        ws.merge_cells(start_row=row, start_column=8, end_row=row, end_column=12)
+        ws.merge_cells(start_row=row, start_column=IN_COL, end_row=row, end_column=IN_COL + 4)
+        ws.merge_cells(start_row=row, start_column=OUT_COL, end_row=row, end_column=OUT_COL + 4)
         for col, title in ((IN_COL, b.title_in), (OUT_COL, b.title_out)):
             ws.cell(row, col, title).font = Font(bold=True, size=13)
             titles.add(title)
@@ -110,11 +110,11 @@ def write_report(summary: Summary, path: Path) -> None:
         letter = get_column_letter(col)
         longest = 0.0
         for cell in ws[letter]:
-            if cell.row == 2 or cell.value is None or str(cell.value) in titles:
+            if cell.row == 1 or cell.value is None or str(cell.value) in titles:
                 continue
             longest = max(longest, _width(str(cell.value)))
         ws.column_dimensions[letter].width = max(longest + 2, 8)
-    ws.column_dimensions["G"].width = 3
+    ws.column_dimensions["F"].width = 3
 
     ws.page_setup.orientation = ws.ORIENTATION_LANDSCAPE
     ws.page_setup.paperSize = ws.PAPERSIZE_A4
@@ -122,5 +122,5 @@ def write_report(summary: Summary, path: Path) -> None:
     ws.sheet_properties.pageSetUpPr.fitToPage = True
     ws.page_setup.fitToWidth = 1
     ws.page_setup.fitToHeight = 0
-    ws.print_title_rows = "1:3"
+    ws.print_title_rows = "1:2"
     wb.save(path)
