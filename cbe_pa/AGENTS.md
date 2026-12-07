@@ -29,7 +29,7 @@
 
 ### Working In This Directory
 - 판단하지 못한 발령은 빼지 말고 '확인 필요'(노란색)로 남깁니다.
-- `config.json`의 키(`remember`, `region`, `save_mode`)는 기존 사용자와 호환돼야 합니다.
+- `config.json`의 키(`region`, `save_mode`)는 기존 사용자와 호환돼야 합니다.
 
 ### Testing Requirements
 - 모듈마다 `tests/test_<모듈>.py`가 대응합니다.

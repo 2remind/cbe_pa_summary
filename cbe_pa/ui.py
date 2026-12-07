@@ -77,7 +77,7 @@ class App(*_Base):
                 pass
 
         self.title(f"{APP_NAME} v{__version__}")
-        self.geometry("780x660")
+        self.geometry("780x620")
         self.resizable(False, False)
         self.configure(fg_color=C_BG)
 
@@ -90,7 +90,6 @@ class App(*_Base):
         saved = load_settings(settings_file())
         region0 = saved.region if saved.region in self.regions else (self.regions[0] if self.regions else "")
         self.var_region = tk.StringVar(value=region0)
-        self.var_remember = tk.BooleanVar(value=saved.remember)
         self.var_save_mode = tk.StringVar(value=saved.save_mode)
 
         self.build_ui()
@@ -98,7 +97,7 @@ class App(*_Base):
             self.register_drop_targets(self)
 
         self._loading = False
-        for v in (self.var_region, self.var_remember, self.var_save_mode):
+        for v in (self.var_region, self.var_save_mode):
             v.trace_add("write", lambda *a: self.persist())
 
         self.protocol("WM_DELETE_WINDOW", self.on_close)
@@ -161,17 +160,14 @@ class App(*_Base):
         opt.grid(row=3, column=0, padx=28, pady=(14, 0), sticky="ew")
         ctk.CTkLabel(opt, text="옵션", font=ctk.CTkFont(FONT, 14, "bold"),
                      text_color=C_TEXT).grid(row=0, column=0, columnspan=3, padx=18, pady=(14, 6), sticky="w")
-        ctk.CTkCheckBox(opt, text="현재 상태 기억하기 (지역과 옵션값을 저장했다가 다음 실행 때 불러옵니다)",
-                        variable=self.var_remember, font=ctk.CTkFont(FONT, 13), text_color=C_TEXT,
-                        fg_color=C_ACCENT, hover_color=C_ACCENT_HOVER).grid(row=1, column=0, columnspan=3, padx=18, pady=(0, 8), sticky="w")
         ctk.CTkLabel(opt, text="결과물 저장 위치", font=ctk.CTkFont(FONT, 13, "bold"),
-                     text_color=C_TEXT).grid(row=2, column=0, columnspan=3, padx=18, pady=(4, 4), sticky="w")
+                     text_color=C_TEXT).grid(row=1, column=0, columnspan=3, padx=18, pady=(0, 4), sticky="w")
         ctk.CTkRadioButton(opt, text="충북교육청 인사발령서가 있는 폴더", variable=self.var_save_mode, value="same",
                            font=ctk.CTkFont(FONT, 13), text_color=C_TEXT,
-                           fg_color=C_ACCENT, hover_color=C_ACCENT_HOVER).grid(row=3, column=0, columnspan=3, padx=18, pady=3, sticky="w")
+                           fg_color=C_ACCENT, hover_color=C_ACCENT_HOVER).grid(row=2, column=0, columnspan=3, padx=18, pady=3, sticky="w")
         ctk.CTkRadioButton(opt, text="직접 선택하여 저장 ([정리 시작]을 누르면 저장할 폴더를 묻습니다)",
                            variable=self.var_save_mode, value="ask", font=ctk.CTkFont(FONT, 13), text_color=C_TEXT,
-                           fg_color=C_ACCENT, hover_color=C_ACCENT_HOVER).grid(row=4, column=0, columnspan=3, padx=18, pady=(3, 14), sticky="w")
+                           fg_color=C_ACCENT, hover_color=C_ACCENT_HOVER).grid(row=3, column=0, columnspan=3, padx=18, pady=(3, 14), sticky="w")
 
         # 실행
         self.btn_run = ctk.CTkButton(self, text="정리 시작", height=48, corner_radius=12,
@@ -250,7 +246,7 @@ class App(*_Base):
     def persist(self) -> None:
         if self._loading:
             return
-        save_settings(settings_file(), Settings(self.var_remember.get(), self.var_region.get(), self.var_save_mode.get()))
+        save_settings(settings_file(), Settings(self.var_region.get(), self.var_save_mode.get()))
 
     def on_close(self) -> None:
         self.persist()
