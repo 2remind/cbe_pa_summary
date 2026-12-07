@@ -38,11 +38,12 @@
 - 선택한 지역의 전입·전출을 직급·직렬별로 자동 분류하고 직제 순서로 정렬합니다.
 - 모든 발령 유형을 표시하고, 전문경력관·별정직 칸을 따로 둡니다.
 - 사람이 한 번 더 확인해야 하는 줄은 노란색으로 표시합니다.
-- 기관현황.xlsx에 없는 기관은 안내해 주며, 기관현황은 엑셀로 직접 고쳐 쓸 수 있습니다.
+- 기관현황에 없는 기관은 안내해 주며, 기관현황은 프로그램 안에서 바로 고칠 수 있습니다.
+- 마지막에 고른 지역과 저장 위치를 기억합니다.
 - 인터넷 연결이 필요 없고, 인사발령서와 결과 파일은 내 컴퓨터 밖으로 나가지 않습니다.
 
-■ 기관현황 파일
-기관(학교)과 부서 목록은 `문서\충북교육청 인사발령 도우미` 폴더의 기관현황.xlsx를 씁니다. 화면의 [기관현황 열기], [기관현황 폴더 열기] 버튼으로 바로 열 수 있습니다. 프로그램이 새 버전의 기관현황을 담고 있으면, 내 파일과 비교해 차이를 보여 주고 덮어쓸지 물어봅니다.
+■ 기관현황
+기관(학교)과 부서 목록이 프로그램에 기본으로 들어 있습니다. [기관현황 편집]에서 지역과 기관·부서를 추가·삭제하고 순서를 바꾸거나, 엑셀 파일에서 불러올 수 있습니다. 목록을 고쳐 저장해 둔 상태에서 업데이트로 기본 목록이 바뀌면 새 기관만 추가할지, 내 목록을 유지할지, 새 목록으로 바꿀지 물어봅니다.
 
 ## 4. 새로운 기능 (What's new, 이 버전 설명)
 
@@ -56,12 +57,12 @@
 
 `images/store/`의 1920×1080 PNG 4장을 번호 순서대로 올린다. (스토어 기준: 1366×768 이상 3840×2160 이하)
 
-| 순서 | 파일 | 내용 |
-|---|---|---|
-| 1 | `images/store/1_main.png` | 메인 화면 |
-| 2 | `images/store/2_region.png` | 지역 선택 |
-| 3 | `images/store/3_result.png` | 결과 엑셀 |
-| 4 | `images/store/4_diff.png` | 기관현황 차이 안내 창 |
+| 순서 | 파일 | 내용 | 상태 |
+|---|---|---|---|
+| 1 | `images/store/1_main.png` | 메인 화면 | 다시 찍어야 함 ([기관현황 편집] 단추, 옵션 변경) |
+| 2 | `images/store/2_region.png` | 지역 선택 | 다시 찍어야 함 (메인 화면 변경) |
+| 3 | `images/store/3_result.png` | 결과 엑셀 | 다시 찍어야 함 (A1부터 시작, 비고에 기간 없음) |
+| 4 | `images/store/4_diff.png` | 기관현황 편집 창 (지금 파일은 없어진 '기관현황 차이 안내 창') | 다시 찍어야 함 |
 
 - 화면 속 이름은 모두 `tests/fixtures`의 가상 인사발령서에서 나온 것이다. 실제 인명은 없다.
 - 프로그램 화면이 바뀌면 다시 찍는다. (`images/screenshot.png`와 함께 점검)
@@ -71,14 +72,14 @@
 심사원이 볼 수 있는 영어·한국어 메모란이다. 아래를 그대로 쓴다.
 
 > 이 앱은 충북교육청 인사발령서(.hwp/.hwpx) 파일을 읽어 엑셀(.xlsx)로 정리하는 데스크톱 앱입니다. 로그인이나 계정이 필요 없습니다.
-> 테스트 방법: 인사발령서 샘플이 없으면 앱 실행과 기관현황 폴더 열기, 지역 선택 화면까지 확인할 수 있습니다. 발령서 파일은 교육청 내부 문서라 공개 샘플이 없습니다. 필요하면 지원 연락처로 알려 주세요.
+> 테스트 방법: 인사발령서 샘플이 없으면 앱 실행, 지역 선택, [기관현황 편집] 창(추가·수정·저장, 엑셀에서 불러오기)까지 확인할 수 있습니다. 발령서 파일은 교육청 내부 문서라 공개 샘플이 없습니다. 필요하면 지원 연락처로 알려 주세요.
 > This is a desktop app that reads Chungbuk office of education personnel notices (.hwp/.hwpx) and exports a summary to Excel. No sign-in is required. The app works offline.
 
 ## 7. runFullTrust 기능 사유 (제한된 기능 설명)
 
 패키지 매니페스트에 `runFullTrust`를 선언했기 때문에, 제출 화면의 "제한된 기능(restricted capabilities)" 사유란에 설명을 써야 한다. (일반 Win32 데스크톱 프로그램을 MSIX로 묶을 때 필수인 기능이다.)
 
-> This is an existing Win32 desktop application (Python, packaged with PyInstaller) converted to MSIX. runFullTrust is required to run the Win32 executable. The app only reads the user-selected personnel-notice file, writes the resulting Excel file next to it, and opens that file or a folder with the default application. It makes no network connections.
+> This is an existing Win32 desktop application (Python, packaged with PyInstaller) converted to MSIX. runFullTrust is required to run the Win32 executable. The app reads the user-selected personnel-notice file, writes the resulting Excel file next to it (or to a folder the user chooses), and opens that file with the default application. It keeps its agency list and settings in its app data folder, and reads or writes an agency-list Excel file only when the user picks one. It makes no network connections.
 
 ## 8. 연령 등급 설문 (IARC)
 

@@ -1,6 +1,6 @@
 # cbe_pa_summary
 
-**Generated:** 2026-12-06 · **Updated:** 2026-12-06
+**Generated:** 2026-12-06 · **Updated:** 2026-12-08
 
 ## Purpose
 충북교육청 지방공무원 인사발령서(`.hwp`·`.hwpx`)를 읽어, 고른 지역의 전입·전출을 직급·직렬별로 정리한 검토용 엑셀을 만드는 Windows 프로그램입니다. 한글 프로그램 없이 파일을 직접 해석합니다.
@@ -10,7 +10,7 @@
 |---|---|
 | `cbe_pa_summary.py` | 얇은 진입점 |
 | `build.bat` | PyInstaller로 `dist\cbe_pa_summary.exe` 빌드(스토어 MSIX의 재료) |
-| `기관현황.xlsx` | 지역·기관·부서 직제순 자료(A 지역 / B 기관 / C 부서). 스토어 MSIX에 함께 담김 |
+| `기관현황.xlsx` | exe에 넣는 기본 직제의 원본(A 지역 / B 기관·부서, 직제순, 시트 하나) |
 | `pyproject.toml` | pytest 설정 |
 | `requirements.txt / requirements-dev.txt` | 실행 / 개발 의존성 |
 
@@ -26,10 +26,11 @@
 ## For AI Agents
 
 ### Working In This Directory
-- 규칙의 근거는 `docs/superpowers/specs/2026-12-05-rewrite-design.md`입니다. 코드 주석의 '설계 N절'은 이 문서를 가리킵니다.
+- 규칙의 근거는 `docs/superpowers/specs/2026-12-05-rewrite-design.md`이며, 기관현황·결과 배치·옵션은 `2026-12-07-agency-editor-design.md`가 우선합니다.
+- 코드 주석의 '설계 N절'은 직제 모듈(`orgdata`, `orgstore`, `org_edit`, `org_editor`, `org_update_dialog`)에서는 agency-editor 설계를, 그 밖에서는 rewrite 설계를 가리킵니다.
 - 버전 문자열은 `cbe_pa/__init__.py`의 `__version__`에 있습니다.
 - `config.json`은 개인 설정이라 커밋하지 않습니다.
-- 배포는 Microsoft 스토어로만 합니다. `기관현황.xlsx`를 고치면 MSIX를 새로 만듭니다.
+- 배포는 Microsoft 스토어로만 합니다. `기관현황.xlsx`를 고치면 exe를 다시 빌드하고 MSIX를 새로 만듭니다.
 
 ### Testing Requirements
 - `pip install -r requirements.txt -r requirements-dev.txt` 후 `python -m pytest`
