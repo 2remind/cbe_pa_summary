@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 from pathlib import Path
 
 import pytest
@@ -87,6 +88,7 @@ def test_region_order_change_is_an_update(tmp_path):
     "{broken",
     "[]",
     '{"orgs": []}',
+    '{"orgs": [], "base": [["가", []]]}',
     '{"orgs": {"가": ["a"]}, "base": []}',
     '{"orgs": [["가", "a"]], "base": []}',
     '{"orgs": [["가", [1]]], "base": []}',
@@ -166,3 +168,44 @@ def test_pending_update_ignores_failed_baseline_write(tmp_path, monkeypatch):
 
     monkeypatch.setattr(os, "replace", deny)
     assert pending_update(store(tmp_path, NEW)) is None
+
+
+def test_failed_rollback_still_raises_app_error(tmp_path, monkeypatch):
+    """되돌리기·임시 파일 지우기까지 실패해도 안내할 수 있는 오류가 나와야 한다."""
+    s = store(tmp_path, OLD)
+    s.path.parent.mkdir()
+    s.path.write_text("{broken", encoding="utf-8")
+    real_rename = Path.rename
+
+    def rename(self, target):
+        if ".broken-" in self.name:      # 옮긴 파일 되돌리기
+            raise PermissionError("denied")
+        return real_rename(self, target)
+
+    def deny(*args, **kwargs):
+        raise PermissionError("denied")
+
+    monkeypatch.setattr(Path, "rename", rename)
+    monkeypatch.setattr(Path, "unlink", deny)
+    monkeypatch.setattr(os, "replace", deny)
+    with pytest.raises(AppError) as e:
+        s.save(NEW)
+    assert e.value.title == "저장 실패"
+    [moved] = s.path.parent.glob("기관현황.broken-*.json")
+    assert moved.read_text(encoding="utf-8") == "{broken"
+
+
+@pytest.mark.parametrize("choice", ["add", "replace"])
+def test_apply_update_failed_backup_changes_nothing(tmp_path, monkeypatch, choice):
+    store(tmp_path, OLD).save({"가": ["내것"]})
+    s = store(tmp_path, NEW)
+    before = s.path.read_bytes()
+
+    def deny(*args, **kwargs):
+        raise PermissionError("denied")
+
+    monkeypatch.setattr(shutil, "copyfile", deny)
+    with pytest.raises(AppError) as e:
+        apply_update(s, choice)
+    assert e.value.title == "저장 실패"
+    assert s.path.read_bytes() == before

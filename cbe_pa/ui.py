@@ -254,6 +254,10 @@ class App(*_Base):
 
     def check_update(self) -> None:
         """저장한 직제의 바탕이 된 기본 직제가 바뀌었으면 어떻게 반영할지 묻는다."""
+        if self._editor is not None and self._editor.winfo_exists():
+            # 편집 창은 열 때의 직제를 저장하므로, 지금 반영하면 저장할 때 새 기관이 지워진다
+            self._update_id = self.after(UPDATE_CHECK_MS, self.check_update)
+            return
         info = pending_update(self.store)
         if info is None:
             return

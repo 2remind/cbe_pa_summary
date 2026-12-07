@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+from contextlib import suppress
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -74,9 +75,12 @@ class OrgStore:
                 moved = target
             os.replace(temp, self.path)
         except OSError as e:
+            # 되돌리기·정리가 실패해도 아래의 안내 오류를 낸다
             if moved:
-                moved.rename(self.path)
-            temp.unlink(missing_ok=True)
+                with suppress(OSError):
+                    moved.rename(self.path)
+            with suppress(OSError):
+                temp.unlink(missing_ok=True)
             raise self._save_error() from e
         return moved
 
@@ -99,7 +103,10 @@ class OrgStore:
         data = json.loads(text)
         if not isinstance(data, dict):
             raise ValueError("직제 파일 형식이 아닙니다.")
-        return _parse_orgs(data.get("orgs")), _parse_orgs(data.get("base"))
+        orgs = _parse_orgs(data.get("orgs"))
+        if not orgs:   # 편집 창은 지역 없이 저장하지 않는다
+            raise ValueError("직제가 비어 있습니다.")
+        return orgs, _parse_orgs(data.get("base"))
 
     def _read_or_error(self) -> tuple[OrgData, OrgData] | None:
         try:

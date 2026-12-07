@@ -71,10 +71,15 @@ class _Window(tk.Toplevel):
         self.transient(owner)
         self.bind("<Map>", self._on_map, add="+")
 
+    def scale(self) -> float:
+        """이 창의 화면 배율. customtkinter 위젯을 담은 뒤에야 알 수 있다."""
+        tracked = self in ctk.ScalingTracker.window_dpi_scaling_dict
+        return ctk.ScalingTracker.get_window_scaling(self) if tracked else 1
+
     def show(self, width: int | None = None, height: int | None = None) -> None:
         """부모 가운데에 띄운다. 크기는 화면 배율에 맞춘다."""
         self.update_idletasks()
-        scale = ctk.ScalingTracker.get_window_scaling(self) if self in ctk.ScalingTracker.window_dpi_scaling_dict else 1
+        scale = self.scale()
         w = int(width * scale) if width else self.winfo_reqwidth()
         h = int(height * scale) if height else self.winfo_reqheight()
         owner = self.owner.winfo_toplevel()
@@ -235,8 +240,8 @@ class OrgEditorWindow(_Window):
             parent=self._owner(), title="기관현황 엑셀 양식 저장", defaultextension=".xlsx",
             initialfile="기관현황 양식.xlsx", filetypes=[("엑셀 파일", "*.xlsx")])
 
-        self.minsize(700, 540)
         self._build()
+        self.minsize(int(700 * self.scale()), int(540 * self.scale()))
         self.protocol("WM_DELETE_WINDOW", self.cancel)
         self.bind("<Escape>", lambda e: self.cancel())
         self._refill_regions(0)

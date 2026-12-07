@@ -175,7 +175,7 @@ def _update_app(tmp_path, monkeypatch, answer, default=NEW, mine=None):
     store = OrgStore(tmp_path / "기관현황.json", default)
     store.save(mine or {"청주": ["청주교육지원청", "내가 넣은 초"]}, OLD)
     asked, reloaded = [], []
-    app = SimpleNamespace(store=store, reload_regions=lambda: reloaded.append(1))
+    app = SimpleNamespace(store=store, _editor=None, reload_regions=lambda: reloaded.append(1))
 
     def fake_ask(parent, info):
         asked.append((parent, info))
@@ -246,3 +246,28 @@ def test_app_schedules_update_check_and_cancels_it_on_destroy(app, monkeypatch):
     monkeypatch.setattr("cbe_pa.ui.ctk.CTk.destroy", lambda self: None)   # 다른 시험도 이 창을 쓴다
     App.destroy(app)
     assert app._update_id in cancelled
+
+
+def test_check_update_waits_while_editor_is_open(app, monkeypatch):
+    """편집 창이 열린 채 직제를 바꾸면, 편집 창의 저장이 새로 추가한 기관을 조용히 지운다."""
+    checked = []
+    monkeypatch.setattr("cbe_pa.ui.pending_update", lambda store: checked.append(store))
+    monkeypatch.setattr(app, "_update_id", app._update_id)
+    monkeypatch.setattr(app, "_editor", SimpleNamespace(winfo_exists=lambda: 1))
+    before = app._update_id
+    app.check_update()
+    job = app._update_id
+    try:
+        assert checked == [] and job != before and job in app.tk.call("after", "info")
+        cancelled = []
+        with monkeypatch.context() as m:
+            m.setattr(app, "after_cancel", cancelled.append)      # 다른 시험도 이 창을 쓴다
+            m.setattr("cbe_pa.ui.ctk.CTk.destroy", lambda self: None)
+            App.destroy(app)
+        assert job in cancelled
+    finally:
+        app.after_cancel(job)
+
+    app._editor = SimpleNamespace(winfo_exists=lambda: 0)   # 닫힌 편집 창은 막지 않는다
+    app.check_update()
+    assert checked == [app.store]

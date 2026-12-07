@@ -67,6 +67,13 @@ def test_window_basics(make):
     assert not win.lst_orgs.cget("exportselection")
 
 
+def test_minsize_uses_same_scale_as_window_size(make, monkeypatch):
+    monkeypatch.setattr("cbe_pa.org_editor.ctk.ScalingTracker.get_window_scaling", lambda window: 1.5)
+    win, _ = make()
+    assert win.minsize() == (1050, 810)
+    assert win.geometry().startswith("1050x810")
+
+
 def test_depts_are_indented(make):
     win, _ = make()
     assert shown(win) == ["가교육지원청", "    교육과", "가초", "가중"]

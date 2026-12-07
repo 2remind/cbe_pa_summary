@@ -13,7 +13,7 @@ _WORK = re.compile(r"\s근무를 명함")
 _CLAUSE_END = re.compile(r"(?:임함|의하여|명함)\s+")
 # 비고에서 지우는 기간 괄호: '(2025.01.01.~2025.12.31.)', '(2025. 1. 1. ~)'
 _DAY = r"\d{4}\.\s*\d{1,2}\.\s*\d{1,2}\.?"
-_PERIOD = re.compile(rf"\s*\(\s*{_DAY}\s*~\s*(?:{_DAY})?\s*\)")
+_PERIOD = re.compile(rf"\s*\(\s*{_DAY}\s*[~∼～〜]\s*(?:{_DAY})?\s*\)")
 
 _LEAVING_KINDS = ("휴직", "파견", "퇴직", "면직", "전출")
 _LEAVING_WORDS = ("휴직", "파견", "퇴직", "면직", "직을 면함", "전출을 명함")
