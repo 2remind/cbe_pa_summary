@@ -210,6 +210,67 @@ def test_click_unselected_row_selects_it(make):
     assert selected(win) == [2]
 
 
+B1_HELD = 0x0100    # 왼쪽 단추를 누른 채
+
+
+def test_press_and_drag_unselected_row_moves_it(make):
+    win, _ = make({"가": ["a", "b", "c", "d"]})
+    lst = win.lst_orgs
+    _press(lst, 0, "top")
+    _press(lst, 2, "bottom", "<B1-Motion>", state=B1_HELD)
+    assert selected(win) == [0]              # 끌어도 선택이 늘지 않는다
+    _press(lst, 2, "bottom", "<ButtonRelease-1>", state=B1_HELD)
+    assert win.edit.orgs["가"] == ["b", "c", "a", "d"] and selected(win) == [2]
+
+
+@pytest.mark.parametrize("modifier", [0x0001, 0x0004], ids=["shift", "control"])
+def test_modifier_drag_does_not_extend_selection(make, modifier):
+    win, _ = make({"가": ["a", "b", "c", "d"]})
+    lst = win.lst_orgs
+    _press(lst, 0, "top", state=modifier)
+    before = selected(win)
+    _press(lst, 3, "top", "<B1-Motion>", state=B1_HELD | modifier)
+    _press(lst, 3, "top", "<ButtonRelease-1>", state=B1_HELD | modifier)
+    assert selected(win) == before and win.edit.orgs["가"] == ["a", "b", "c", "d"]
+
+
+def test_drag_from_blank_area_selects_no_range(make):
+    win, _ = make({"가": ["a", "b", "c"]})
+    lst = win.lst_orgs
+    x, y, w, h = lst.bbox(2)
+    lst.event_generate("<ButtonPress-1>", x=x + 5, y=y + h * 3)
+    before = selected(win)
+    _press(lst, 0, "top", "<B1-Motion>", state=B1_HELD)
+    assert selected(win) == before
+
+
+def test_leaving_list_while_pressed_does_not_extend_selection(make):
+    win, _ = make({"가": [f"{i}초" for i in range(100)]})
+    lst = win.lst_orgs
+    lst.event_generate("<ButtonPress-1>", x=5, y=lst.winfo_height() + 40, state=0x0004)
+    before = selected(win)
+    lst.event_generate("<Leave>", x=5, y=lst.winfo_height() + 40, state=B1_HELD)
+    win.after(200, win.quit)    # 자동 굴림이 돌 시간
+    win.mainloop()
+    assert selected(win) == before
+
+
+def test_shift_click_extends_from_clicked_row(make):
+    win, _ = make({"가": ["a", "b", "c", "d", "e"]})
+    lst = win.lst_orgs
+
+    def click(index, state=0):
+        _press(lst, index, "top", state=state)
+        _press(lst, index, "top", "<ButtonRelease-1>", state=state | B1_HELD)
+
+    click(0)
+    click(3, state=0x0001)
+    assert selected(win) == [0, 1, 2, 3]
+    click(1)                     # 이미 고른 줄을 다시 눌러 하나만 남긴다
+    click(3, state=0x0001)
+    assert selected(win) == [1, 2, 3]
+
+
 def _xlsx(tmp_path, orgs):
     p = tmp_path / "불러올.xlsx"
     write_xlsx(p, orgs)

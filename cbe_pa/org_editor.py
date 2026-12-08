@@ -277,7 +277,7 @@ class OrgEditorWindow(_Window):
         self.lst_orgs = self._listbox(right, "extended")
         self.lst_orgs.bind("<ButtonPress-1>", self._on_press)
         self.lst_orgs.bind("<B1-Motion>", self._on_motion)
-        self.lst_orgs.bind("<B1-Leave>", lambda e: "break" if self._drag else None)
+        self.lst_orgs.bind("<B1-Leave>", lambda e: "break")   # Tk의 자동 굴림은 범위를 골라 버린다
         self.lst_orgs.bind("<ButtonRelease-1>", self._on_release)
         self.lst_orgs.bind("<Double-Button-1>", lambda e: self.edit_name())
         self.lst_orgs.bind("<Delete>", lambda e: self.delete_names())
@@ -370,7 +370,7 @@ class OrgEditorWindow(_Window):
             if 0 <= i < self.lst_orgs.size():
                 self.lst_orgs.selection_set(i)
         if select:
-            self.lst_orgs.selection_anchor(select[0])
+            self._set_anchor(select[0], select[-1])
             self.lst_orgs.activate(select[0])
         self.lst_orgs.yview(max(0, min(top, self.lst_orgs.size() - 1)))
 
@@ -481,6 +481,12 @@ class OrgEditorWindow(_Window):
         self._ensure_visible(moved[0], moved[-1])
 
     # ---------- 끌어 옮기기 ----------
+    # 끌기는 옮기기에만 쓴다. 여러 줄 고르기는 Shift·Ctrl 클릭으로 한다.
+    def _set_anchor(self, anchor: int, end: int) -> None:
+        """코드로 고른 뒤에도 Shift 클릭이 이어지게 한다. Tk는 마지막으로 늘린 줄을 따로 기억한다."""
+        self.lst_orgs.selection_anchor(anchor)
+        self.lst_orgs.tk.call("set", "::tk::Priv(listboxPrev)", end)
+
     def _on_press(self, event):
         self._drag = None
         lst = self.lst_orgs
@@ -488,15 +494,15 @@ class OrgEditorWindow(_Window):
         bbox = lst.bbox(i) if i >= 0 else None
         if bbox is None or event.y >= bbox[1] + bbox[3] or event.state & (_SHIFT | _CONTROL):
             return None
+        self._drag = {"index": i, "y0": event.y, "y": event.y, "moved": False}
         if lst.selection_includes(i):   # 고른 줄을 누르면 선택을 유지하고 끌기를 기다린다
-            self._drag = {"index": i, "y0": event.y, "y": event.y, "moved": False}
             lst.focus_set()
             return "break"
-        return None
+        return None   # 안 고른 줄은 Tk가 그 줄만 고른 뒤 바로 끌 수 있다
 
     def _on_motion(self, event):
         if self._drag is None:
-            return None
+            return "break"   # Tk의 끌어서 범위 고르기를 막는다
         self._drag["y"] = event.y
         if not self._drag["moved"] and abs(event.y - self._drag["y0"]) < _DRAG_START:
             return "break"
@@ -517,7 +523,7 @@ class OrgEditorWindow(_Window):
             lst = self.lst_orgs
             lst.selection_clear(0, "end")
             lst.selection_set(drag["index"])
-            lst.selection_anchor(drag["index"])
+            self._set_anchor(drag["index"], drag["index"])
             lst.activate(drag["index"])
         return "break"
 
