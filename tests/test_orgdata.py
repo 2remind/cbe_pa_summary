@@ -6,7 +6,7 @@ import pytest
 
 from cbe_pa.agencies import table_from_orgs
 from cbe_pa.errors import AppError
-from cbe_pa.orgdata import clean_name, from_rows, is_dept, merge, missing, read_xlsx, same, write_xlsx
+from cbe_pa.orgdata import clean_name, from_rows, is_dept, merge, missing, read_default, read_xlsx, same, write_xlsx
 
 THREE = [("지역", "기관명", "부서명"), ("가", "가교육지원청", "교육과"), (None, "가초", "행정과"), (None, "가초", None)]
 
@@ -173,3 +173,25 @@ def _save_rows(path, rows):
     for row in rows:
         wb.active.append(row)
     wb.save(path)
+
+
+def test_read_default(tmp_path):
+    p = tmp_path / "orgs.json"
+    p.write_text('{"dept_endings": ["과"], "regions": [{"name": "나", "orgs": ["나초", "행정과"]}, '
+                 '{"name": "가", "orgs": []}]}', encoding="utf-8")
+    assert list(read_default(p).items()) == [("나", ["나초", "행정과"]), ("가", [])]
+
+
+@pytest.mark.parametrize("text", [None, "망가진 파일", "{}", '{"regions": []}', '{"regions": [{"orgs": []}]}'])
+def test_read_default_broken(tmp_path, text):
+    p = tmp_path / "orgs.json"
+    if text is not None:
+        p.write_text(text, encoding="utf-8")
+    with pytest.raises(AppError):
+        read_default(p)
+
+
+def test_shared_default(agency_path):
+    orgs = read_default(agency_path)
+    assert list(orgs)[0] == "청주" and len(orgs) == 10
+    assert sum(map(is_dept, (n for names in orgs.values() for n in names))) == 41

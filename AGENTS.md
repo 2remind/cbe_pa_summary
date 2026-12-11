@@ -10,7 +10,7 @@
 |---|---|
 | `cbe_pa_summary.py` | 얇은 진입점 |
 | `build.bat` | PyInstaller로 `dist\cbe_pa_summary.exe` 빌드(스토어 MSIX의 재료) |
-| `기관현황.xlsx` | exe에 넣는 기본 직제의 원본(A 지역 / B 기관·부서, 직제순, 시트 하나) |
+| `orgs.json` | exe에 넣는 기본 직제. `cbe_orgs` 저장소에서 복사한 것이라 여기서 고치지 않음 |
 | `pyproject.toml` | pytest 설정 |
 | `requirements.txt / requirements-dev.txt` | 실행 / 개발 의존성 |
 
@@ -30,7 +30,8 @@
 - 코드 주석의 '설계 N절'은 직제 모듈(`orgdata`, `orgstore`, `org_edit`, `org_editor`, `org_update_dialog`)에서는 agency-editor 설계를, 그 밖에서는 rewrite 설계를 가리킵니다.
 - 버전 문자열은 `cbe_pa/__init__.py`의 `__version__`에 있습니다.
 - `config.json`은 개인 설정이라 커밋하지 않습니다.
-- 배포는 Microsoft 스토어로만 합니다. `기관현황.xlsx`를 고치면 exe를 다시 빌드하고 MSIX를 새로 만듭니다.
+- 배포는 Microsoft 스토어로만 합니다.
+- 기본 직제는 `file_renamer`와 함께 씁니다. `cbe_orgs`의 `직제.xlsx`를 고치고 `python sync.py`를 실행한 뒤, exe를 다시 빌드하고 MSIX를 새로 만듭니다.
 
 ### Testing Requirements
 - `pip install -r requirements.txt -r requirements-dev.txt` 후 `python -m pytest`

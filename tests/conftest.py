@@ -62,14 +62,14 @@ def sample_appointments(sample_blocks):
 
 @pytest.fixture(scope="session")
 def agency_path() -> Path:
-    return ROOT / "기관현황.xlsx"
+    return ROOT / "orgs.json"
 
 
 @pytest.fixture(scope="session")
 def agency_table(agency_path):
     from cbe_pa.agencies import table_from_orgs
-    from cbe_pa.orgdata import read_xlsx
-    return table_from_orgs(read_xlsx(agency_path))
+    from cbe_pa.orgdata import read_default
+    return table_from_orgs(read_default(agency_path))
 
 
 @pytest.fixture

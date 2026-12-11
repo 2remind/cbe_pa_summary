@@ -19,4 +19,4 @@ def test_bundled_orgs(tmp_path, monkeypatch, agency_path):
     assert bundled_orgs() == agency_path
     monkeypatch.setattr("sys.frozen", True, raising=False)
     monkeypatch.setattr("sys._MEIPASS", str(tmp_path), raising=False)
-    assert bundled_orgs() == tmp_path / "기관현황.xlsx"
+    assert bundled_orgs() == tmp_path / "orgs.json"

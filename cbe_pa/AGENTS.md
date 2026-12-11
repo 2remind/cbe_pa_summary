@@ -18,7 +18,7 @@
 | `rank.py` | 직급 문자열 해석과 정렬 키 |
 | `ordering.py` | 임용서 작성 순서 |
 | `agencies.py` | 직제를 기관·지원청 부서로 나눈 직제표, 기관 이름 맞추기, 지역 판정, 직제순 |
-| `orgdata.py` | 직제 자료(지역 → 직제순 이름), 부서 판별, xlsx 읽기·쓰기, 합치기 |
+| `orgdata.py` | 직제 자료(지역 → 직제순 이름), 공통 직제 데이터(`orgs.json`) 읽기, 부서 판별, xlsx 읽기·쓰기, 합치기 |
 | `orgstore.py` | `기관현황.json` 저장·백업, 기본 직제가 바뀌었는지 판단과 반영 |
 | `org_edit.py` | 창 없는 직제 편집 동작 |
 | `org_editor.py` | [기관현황 편집] 창과 엑셀 불러오기 대화상자 |
@@ -35,7 +35,7 @@
 ### Working In This Directory
 - 판단하지 못한 발령은 빼지 말고 '확인 필요'(노란색)로 남깁니다.
 - `config.json`의 키(`region`, `save_mode`)는 기존 사용자와 호환돼야 합니다. `기관현황.json`의 형식(`orgs`, `base`)도 마찬가지입니다.
-- 이름이 `과`·`센터`·`담당관`·`팀`·`국`으로 끝나면 지원청 부서입니다(`orgdata.is_dept`).
+- 이름이 `과`·`센터`·`담당관`·`팀`·`국`으로 끝나면 지원청 부서입니다(`orgdata.is_dept`). 이 끝말 목록은 `orgs.json`의 `dept_endings`에서 읽습니다.
 - exe 옆과 '문서' 폴더에는 파일을 두지 않습니다.
 
 ### Testing Requirements

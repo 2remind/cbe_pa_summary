@@ -92,12 +92,13 @@ def find_sdk_tool(name: str) -> Path:
     sys.exit(f"{name}.exe 를 찾지 못했습니다. Windows SDK(Windows 10/11 SDK)를 설치하세요.")
 
 
-def check_bundled_xlsx(names) -> None:
-    """exe에 든 엑셀이 기본 직제 하나가 아니면 멈춘다(결과 파일의 실명이 스토어로 나가지 않게)."""
-    found = sorted(n for n in names if n.lower().endswith(".xlsx"))
-    if found != ["기관현황.xlsx"]:
-        sys.exit(f"exe에는 기관현황.xlsx 하나만 들어 있어야 합니다. 지금 든 엑셀: {', '.join(found) or '없음'}. "
-                 "저장소 폴더를 확인한 뒤 build.bat 으로 다시 빌드하세요.")
+def check_bundled_data(names) -> None:
+    """exe에 기본 직제가 없거나 엑셀이 들어 있으면 멈춘다(결과 파일의 실명이 스토어로 나가지 않게)."""
+    names = list(names)
+    workbooks = sorted(n for n in names if n.lower().endswith(".xlsx"))
+    if "orgs.json" not in names or workbooks:
+        sys.exit(f"exe에는 orgs.json이 있고 엑셀은 없어야 합니다. orgs.json: {'있음' if 'orgs.json' in names else '없음'}, "
+                 f"든 엑셀: {', '.join(workbooks) or '없음'}. 저장소 폴더를 확인한 뒤 build.bat 으로 다시 빌드하세요.")
 
 
 def make_assets(dest: Path) -> None:
@@ -153,7 +154,7 @@ def main() -> None:
     if not exe.exists():
         sys.exit("dist/cbe_pa_summary.exe 가 없습니다. 먼저 build.bat 을 실행하세요.")
     from PyInstaller.archive.readers import CArchiveReader
-    check_bundled_xlsx(CArchiveReader(str(exe)).toc)
+    check_bundled_data(CArchiveReader(str(exe)).toc)
     ident = load_identity(args.test)
     version = ".".join((__version__.split(".") + ["0", "0", "0"])[:3]) + ".0"   # 스토어: 마지막 자리는 0
 

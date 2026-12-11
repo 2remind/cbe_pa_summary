@@ -25,6 +25,6 @@ def settings_file() -> Path:
 
 
 def bundled_orgs() -> Path:
-    """기본 직제 원본. exe로 실행 중이면 exe 안에서 풀린 파일, 아니면 저장소 최상위의 파일."""
+    """기본 직제(공통 직제 데이터). exe로 실행 중이면 exe 안에서 풀린 파일, 아니면 저장소 최상위의 파일."""
     base = Path(sys._MEIPASS) if getattr(sys, "frozen", False) else Path(__file__).resolve().parent.parent
-    return base / "기관현황.xlsx"
+    return base / "orgs.json"

@@ -2,24 +2,48 @@
 
 from __future__ import annotations
 
+import json
 import unicodedata
+from functools import lru_cache
 from pathlib import Path
 
 import openpyxl
 
 from .errors import AppError
+from .paths import bundled_orgs
 
 OrgData = dict[str, list[str]]   # 지역 → 직제순 이름. 지역 순서 = 삽입 순서
 
 _FILE = "기관현황.xlsx"
 _SHEET = "기관현황"
 _HEADER = ("지역", "기관·부서")
-_DEPT_ENDINGS = ("과", "센터", "담당관", "팀", "국")
+
+
+def _read_common(path: Path) -> tuple[OrgData, tuple[str, ...]]:
+    """공통 직제 데이터(cbe_orgs 저장소의 orgs.json): (직제, 부서 이름의 끝말)."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+        orgs = {r["name"]: list(r["orgs"]) for r in data["regions"]}
+        endings = tuple(data["dept_endings"])
+        if not orgs or not endings:
+            raise ValueError("직제가 비어 있습니다.")
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise AppError("기본 직제 오류", f"기본 직제를 읽지 못했습니다.\n{path}") from e
+    return orgs, endings
+
+
+def read_default(path: Path) -> OrgData:
+    return _read_common(path)[0]
+
+
+@lru_cache(maxsize=None)
+def _dept_endings() -> tuple[str, ...]:
+    return _read_common(bundled_orgs())[1]
 
 
 def is_dept(name: str) -> bool:
     """지원청 부서인지. 아니면 기관이다."""
-    return name.endswith(_DEPT_ENDINGS)
+    return name.endswith(_dept_endings())
 
 
 def clean_name(name: str) -> str:

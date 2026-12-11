@@ -19,7 +19,7 @@ from .classify import Summary
 from .errors import AppError
 from .org_editor import OrgEditorWindow
 from .org_update_dialog import TITLE as UPDATE_TITLE, ask_update
-from .orgdata import OrgData, read_xlsx
+from .orgdata import OrgData, read_default
 from .orgstore import OrgStore, apply_update, pending_update
 from .paths import bundled_orgs, orgs_file, settings_file
 from .pipeline import output_path, prepare, save
@@ -379,7 +379,7 @@ class App(*_Base):
 
 def main() -> None:
     try:
-        store = OrgStore(orgs_file(), read_xlsx(bundled_orgs()))
+        store = OrgStore(orgs_file(), read_default(bundled_orgs()))
     except AppError as e:
         root = tk.Tk()
         root.withdraw()

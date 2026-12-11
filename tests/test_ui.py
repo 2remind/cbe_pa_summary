@@ -271,3 +271,22 @@ def test_check_update_waits_while_editor_is_open(app, monkeypatch):
     app._editor = SimpleNamespace(winfo_exists=lambda: 0)   # 닫힌 편집 창은 막지 않는다
     app.check_update()
     assert checked == [app.store]
+
+
+def test_main_loads_the_shared_default(monkeypatch, agency_path):
+    """프로그램을 켜면 exe에 든 공통 직제가 기본 직제가 된다."""
+    from cbe_pa import ui
+    from cbe_pa.orgdata import read_default
+    seen = {}
+
+    class Window:
+        def __init__(self, store):
+            seen["default"] = store.default
+
+        def mainloop(self):
+            pass
+
+    monkeypatch.setattr(ui, "App", Window)
+    monkeypatch.setattr(ui.ctk, "set_appearance_mode", lambda mode: None)
+    ui.main()
+    assert seen["default"] == read_default(agency_path)
