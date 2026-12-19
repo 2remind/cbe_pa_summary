@@ -60,12 +60,12 @@ v3.1.0
 
 `images/store/`의 1920×1080 PNG 4장을 번호 순서대로 올린다. (스토어 기준: 1366×768 이상 3840×2160 이하)
 
-| 순서 | 파일 | 내용 | 상태 |
-|---|---|---|---|
-| 1 | `images/store/1_main.png` | 메인 화면 | 다시 찍어야 함 ([기관현황 편집] 단추, 옵션 변경) |
-| 2 | `images/store/2_region.png` | 지역 선택 | 다시 찍어야 함 (메인 화면 변경) |
-| 3 | `images/store/3_result.png` | 결과 엑셀 | 다시 찍어야 함 (A1부터 시작, 비고에 기간 없음) |
-| 4 | `images/store/4_diff.png` | 기관현황 편집 창 (지금 파일은 없어진 '기관현황 차이 안내 창') | 다시 찍어야 함 |
+| 순서 | 파일 | 내용 |
+|---|---|---|
+| 1 | `images/store/1_main.png` | 메인 화면 |
+| 2 | `images/store/2_region.png` | 지역 선택 |
+| 3 | `images/store/3_result.png` | 결과 엑셀 |
+| 4 | `images/store/4_editor.png` | 기관현황 편집 창 |
 
 - 화면 속 이름은 모두 `tests/fixtures`의 가상 인사발령서에서 나온 것이다. 실제 인명은 없다.
 - 프로그램 화면이 바뀌면 다시 찍는다. (`images/screenshot.png`와 함께 점검)
