@@ -11,7 +11,7 @@
 충북교육청 인사발령서(한글 파일)에서 **선택한 지역의 전입·전출을 직급·직렬별로 자동 분류·정렬**하여 엑셀로 만들어 주는 Windows용 프로그램입니다.
 복잡한 설정 없이, 인사발령서를 창 위로 끌어다 놓고 **[정리 시작]** 만 누르면 됩니다.
 
-> 현재 버전: **3.0.0**
+> 현재 버전: **3.1.0**
 
 ![충북교육청 지방공무원 인사발령 도우미 실행 화면](images/screenshot.png)
 
@@ -149,3 +149,6 @@
 | [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) | MIT |
 | [tkinterdnd2](https://github.com/Eliav2/tkinterdnd2) | MIT |
 | [olefile](https://github.com/decalage2/olefile) | BSD-2-Clause |
+| [Pillow](https://python-pillow.org/) | MIT-CMU |
+
+함께 들어 있는 모든 구성 요소의 라이선스 전문은 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)에 있으며, 배포 파일에도 같이 넣습니다.

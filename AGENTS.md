@@ -10,6 +10,7 @@
 |---|---|
 | `cbe_pa_summary.py` | 얇은 진입점 |
 | `build.bat` | PyInstaller로 `dist\cbe_pa_summary.exe` 빌드(스토어 MSIX의 재료) |
+| `THIRD_PARTY_NOTICES.txt` | 오픈소스 고지문(`tools/make_notices.py`가 만듦). exe와 MSIX에 함께 넣음 |
 | `orgs.json` | exe에 넣는 기본 직제. `cbe_orgs` 저장소에서 복사한 것이라 여기서 고치지 않음 |
 | `pyproject.toml` | pytest 설정 |
 | `requirements.txt / requirements-dev.txt` | 실행 / 개발 의존성 |

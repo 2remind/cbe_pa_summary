@@ -1,7 +1,7 @@
 # tools
 
 **Parent context:** `../AGENTS.md`  
-**Generated:** 2026-12-06 · **Updated:** 2026-12-08
+**Generated:** 2026-12-06 · **Updated:** 2026-12-19
 
 ## Purpose
 개발 PC 전용 보조 도구입니다. 배포 프로그램에는 들어가지 않습니다.
@@ -9,6 +9,7 @@
 ## Key Files
 | File | 설명 |
 |---|---|
+| `make_notices.py` | 배포 파일에 넣는 `THIRD_PARTY_NOTICES.txt` 생성. 파이썬·라이브러리 버전이 바뀌면 다시 실행 |
 | `make_hwpx.py` | 한글로 `sample.hwp`를 열어 `sample.hwpx`로 저장 |
 | `make_msix.py` | 빌드한 exe로 Microsoft 스토어 제출용(`--test`는 설치 점검용) MSIX 생성 |
 
