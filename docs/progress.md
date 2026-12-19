@@ -1,3 +1,29 @@
+# 3.1.0 스토어 게시 준비 (업로드 전, 2026-12-19 인계)
+
+## 한 일
+- `agency-editor`를 `main`에 병합(fast-forward)하고 버전을 **3.1.0**으로 올려 푸시함(`1e789b5`).
+- `docs/change.md`, README, 스토어 '새로운 기능'(`store_listing.md` 4절), 개인정보처리방침(3.0.0 설명도 함께 둠) 갱신.
+- 오픈소스 고지문 `THIRD_PARTY_NOTICES.txt`(`tools/make_notices.py`)를 만들어 exe와 MSIX에 넣음.
+- 시험 256개 통과. `1e789b5`에서 exe와 MSIX를 빌드: `dist\msix\cbe_pa_summary_v3.1.0.msix`(작업한 PC에만 있음, git에 없음).
+  MSIX 버전 3.1.0.0, 든 exe가 빌드본과 같음, exe 실행 확인(창 제목 v3.1.0).
+
+## 앞으로 할 일 (순서대로)
+1. **스크린샷 다시 찍기**: `images/screenshot.png`와 `images/store/` 4장이 아직 3.0.0 화면. 자동 캡처 스크립트 실행은 권한 검사에서 막혀 찍지 못함.
+   - 1 메인, 2 지역 선택(펼친 목록), 3 결과 엑셀(`tests\fixtures\sample.hwp`, 청주), 4 기관현황 편집 창(파일 이름을 `4_editor.png`로 바꾸면 `store_listing.md` 5절도 고침).
+   - 1920×1080, 위에 큰 제목과 설명. 2번 설명의 '기관현황.xlsx에 적힌 지역'은 '기본으로 들어 있는 지역'으로 바꿈.
+   - `APPDATA`를 임시 폴더로 바꿔 실행. 실제 인명·개인정보가 보이지 않게 함. 찍은 뒤 커밋·푸시.
+2. **설치 점검**: `python tools/make_msix.py --test`. 점검용 인증서를 PC에 등록하기 전에 사용자 확인을 받고, 끝나면 앱과 인증서를 제거.
+   - 볼 것: 저장 위치(AppData)와 앱 삭제 시 함께 지워지는지, 편집 창 저장 후 재실행.
+3. **업로드**(업로드할 수 있는 컴퓨터에서): 파트너센터에서 새 제출 → MSIX 업로드 → '새로운 기능' 입력 → 스크린샷 교체 → 인증 참고사항·runFullTrust 사유도 `store_listing.md` 6·7절로 교체 → 설명(3절)도 바뀌었으니 교체. 제출 버튼은 사용자 승인 후.
+   - 검색되지 않고 링크로만 설치하는 설정이 유지되는지 확인.
+4. 게시 후 README의 스토어 링크에서 3.1.0 확인.
+
+## MSIX를 업로드 컴퓨터로 가져가는 방법
+- 작업한 PC의 MSIX 파일을 복사해 가거나,
+- 그 컴퓨터에서 `git pull` 후 `pip install -r requirements.txt -r requirements-dev.txt pillow`, `.\build.bat`, `python tools/make_msix.py`(Windows SDK 필요).
+
+---
+
 # 기본 직제를 공통 저장소로 옮김 (2026-12-11)
 
 - 기본 직제를 `file_renamer`와 함께 쓰도록 새 저장소 `cbe_orgs`로 옮김(사용자 결정). 프로그램에서 고친 직제는 공유하지 않음.
