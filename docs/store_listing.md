@@ -80,9 +80,9 @@ v3.1.0
 
 ## 7. runFullTrust 기능 사유 (제한된 기능 설명)
 
-패키지 매니페스트에 `runFullTrust`를 선언했기 때문에, 제출 화면의 "제한된 기능(restricted capabilities)" 사유란에 설명을 써야 한다. (일반 Win32 데스크톱 프로그램을 MSIX로 묶을 때 필수인 기능이다.)
+패키지 매니페스트에 `runFullTrust`를 선언했기 때문에, 제출 화면의 "제한된 기능(restricted capabilities)" 사유란에 설명을 써야 한다. (일반 Win32 데스크톱 프로그램을 MSIX로 묶을 때 필수인 기능이다.) 사유란은 **500자 이하**만 저장된다. 패키지를 올린 뒤 '제출 옵션'에 나타난다.
 
-> This is an existing Win32 desktop application (Python, packaged with PyInstaller) converted to MSIX. runFullTrust is required to run the Win32 executable. The app reads the user-selected personnel-notice file, writes the resulting Excel file next to it (or to a folder the user chooses), and opens that file with the default application. It keeps its agency list and settings in its app data folder, and reads or writes an agency-list Excel file only when the user picks one. It makes no network connections.
+> This is an existing Win32 desktop application (Python, packaged with PyInstaller) converted to MSIX. runFullTrust is required to run the Win32 executable. The app reads the user-selected personnel-notice file, writes the resulting Excel file next to it (or to a folder the user chooses), and opens it with the default application. It keeps its agency list and settings in its app data folder. It makes no network connections.
 
 ## 8. 연령 등급 설문 (IARC)
 
