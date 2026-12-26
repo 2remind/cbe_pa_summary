@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.14, tkinter + customtkinter, openpyxl, pytest, PyInstaller 6
 
-**Spec:** `docs/superpowers/specs/2026-12-07-agency-editor-design.md` (참고 구현: `C:\Dev\file_renamer\src\OrgData.cs`, `OrgStore.cs`, `OrgEditorForm.cs`, `OrgUpdateForm.cs`, `OrgImportForms.cs`)
+**Spec:** `docs/specs/2026-12-07-agency-editor-design.md` (참고 구현: `C:\Dev\file_renamer\src\OrgData.cs`, `OrgStore.cs`, `OrgEditorForm.cs`, `OrgUpdateForm.cs`, `OrgImportForms.cs`)
 
 ## Global Constraints
 

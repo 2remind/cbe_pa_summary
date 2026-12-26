@@ -42,7 +42,7 @@
 
 - 마지막 갱신: 2026-12-08
 - 작업 브랜치: `agency-editor` (main에 병합하지 않음)
-- [설계](superpowers/specs/2026-12-07-agency-editor-design.md) · [구현 계획](superpowers/plans/2026-12-07-agency-editor.md) 9단계 구현, 단계별 검토와 전체 검토를 마침. 시험 242개 통과.
+- [설계](specs/2026-12-07-agency-editor-design.md) · [구현 계획](plans/2026-12-07-agency-editor.md) 9단계 구현, 단계별 검토와 전체 검토를 마침. 시험 242개 통과.
 - 버전은 올리지 않았고 릴리즈하지 않음.
 
 ## 다른 컴퓨터에서 이어 가기
@@ -109,8 +109,8 @@ python -m pytest
 - 테스트 117개가 모두 통과하면 준비가 끝난 것입니다.
 - 먼저 읽을 문서:
   - `C:\Dev\CLAUDE.md`: 작업 지침
-  - [설계 문서](superpowers/specs/2026-12-05-rewrite-design.md): 모든 규칙의 근거
-  - [구현 계획](superpowers/plans/2026-12-05-rewrite.md): 12단계 구현 내역
+  - [설계 문서](specs/2026-12-05-rewrite-design.md): 모든 규칙의 근거
+  - [구현 계획](plans/2026-12-05-rewrite.md): 12단계 구현 내역
 - `dist` 폴더는 git에 올라가지 않습니다. 다른 컴퓨터에서 출시하려면 `build.bat`으로 exe를 다시 빌드해 배포 폴더와 zip을 만들어야 합니다(아래 "출시" 참고).
 
 ## 무엇을 만들었나

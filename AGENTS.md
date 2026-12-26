@@ -21,13 +21,13 @@
 | `cbe_pa/` | 프로그램 코드 (`cbe_pa/AGENTS.md`) |
 | `tests/` | pytest 시험 (`tests/AGENTS.md`) |
 | `tools/` | 개발 PC 전용 도구 (`tools/AGENTS.md`) |
-| `docs/` | `change.md` 버전 이력, `progress.md` 진행 상황, `superpowers/` 설계·구현 계획 |
+| `docs/` | `change.md` 버전 이력, `progress.md` 진행 상황, `specs/`·`plans/` 설계·구현 계획 |
 | `images/` | README 화면 사진 |
 
 ## For AI Agents
 
 ### Working In This Directory
-- 규칙의 근거는 `docs/superpowers/specs/2026-12-05-rewrite-design.md`이며, 기관현황·결과 배치·옵션은 `2026-12-07-agency-editor-design.md`가 우선합니다.
+- 규칙의 근거는 `docs/specs/2026-12-05-rewrite-design.md`이며, 기관현황·결과 배치·옵션은 `2026-12-07-agency-editor-design.md`가 우선합니다.
 - 코드 주석의 '설계 N절'은 직제 모듈(`orgdata`, `orgstore`, `org_edit`, `org_editor`, `org_update_dialog`)에서는 agency-editor 설계를, 그 밖에서는 rewrite 설계를 가리킵니다.
 - 버전 문자열은 `cbe_pa/__init__.py`의 `__version__`에 있습니다.
 - `config.json`은 개인 설정이라 커밋하지 않습니다.
